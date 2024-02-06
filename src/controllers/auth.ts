@@ -9,7 +9,7 @@ const prisma = new PrismaClient();
 
 export const signup = async (req: Request, res: Response) => {
   try {
-    const { firstName, lastName, email, password, role } = req.body;
+    const { firstName, lastName, email, password, roleId } = req.body;
 
     const existingUser = await prisma.user.findUnique({
       where: {
@@ -27,7 +27,7 @@ export const signup = async (req: Request, res: Response) => {
       lastName,
       email,
       password,
-      role,
+      roleId,
     });
     if (error) {
       console.log('validation error', error);
@@ -43,7 +43,7 @@ export const signup = async (req: Request, res: Response) => {
         lastName,
         email,
         password: hashedPassword,
-        role,
+        roleId,
       },
     });
 
