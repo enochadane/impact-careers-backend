@@ -1,0 +1,20 @@
+export const signInEmailTemplate = (otpCode: string, to: string) => `
+      <div style="font-family: Helvetica,Arial,sans-serif;min-width:1000px;overflow:auto;line-height:2">
+          <div style="margin:50px auto;width:70%;padding:20px 0">
+              <div style="border-bottom:1px solid #eee">
+              <a href="" style="font-size:1.4em;color: #00466a;text-decoration:none;font-weight:600">Impact Careers</a>
+              </div>
+              <p style="font-size:1.1em">Hi, ${to}</p>
+              <h4></h4>
+              <p>Thank you for choosing Impact Careers. Use the following Code to complete your Sign In.</p>
+              <h4 style="background: #00466a;margin: 0 auto;width: max-content;padding: 10px 30px;color: #fff;border-radius: 4px;">
+                ${otpCode}
+              </h4>
+              <p style="font-size:0.9em;">Regards,<br />Impact Careers</p>
+              <hr style="border:none;border-top:1px solid #eee" />
+              <div style="float:right;padding:8px 0;color:#aaa;font-size:0.8em;line-height:1;font-weight:300">
+              <p>Impact Careers</p>
+              </div>
+          </div>
+      </div>
+      `;

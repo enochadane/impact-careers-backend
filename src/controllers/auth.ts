@@ -1,9 +1,11 @@
 import { Request, Response } from 'express';
 import { v4 as uuidv4 } from 'uuid';
+import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcrypt';
 
-import { PrismaClient } from '@prisma/client';
-import { signupSchema } from '../validators/auth';
+import { signInSchema, signupSchema } from '../validators/auth';
+import { generateJWTToken, generateOTP, verifyOTPByEmail } from '../utils/auth';
+import { sendOTPByEmail } from '../utils/sendMail';
 
 const prisma = new PrismaClient();
 
@@ -52,6 +54,56 @@ export const signup = async (req: Request, res: Response) => {
       .json({ message: 'User created successfully', user: newUser });
   } catch (error) {
     console.error('Error in signup controller:', error);
+    res.status(500).json({ message: 'Internal server error' });
+  }
+};
+
+export const signIn = async (req: Request, res: Response) => {
+  try {
+    const { email } = req.body;
+
+    const { error } = signInSchema.validate({
+      email,
+    });
+    if (error) {
+      console.log('validation error', error);
+      return res.status(422).json({ error: error.details[0].message });
+    }
+
+    const otp = generateOTP();
+    await sendOTPByEmail(email, otp);
+
+    res.status(200).json({ message: 'OTP sent to email successfully' });
+  } catch (error) {
+    console.error('Error in signIn controller:', error);
+    res.status(500).json({ message: 'Internal server error' });
+  }
+};
+
+export const verifyOTP = async (req: Request, res: Response) => {
+  try {
+    const { email, otp } = req.body;
+
+    const { error } = signInSchema.validate({
+      email,
+      otp,
+    });
+    if (error) {
+      console.log('validation error', error);
+      return res.status(422).json({ error: error.details[0].message });
+    }
+
+    const isOTPValid = await verifyOTPByEmail(email, otp);
+
+    if (isOTPValid) {
+      const token = generateJWTToken(email);
+
+      res.status(200).json({ token });
+    } else {
+      res.status(401).json({ message: 'Invalid OTP' });
+    }
+  } catch (error) {
+    console.error('Error in verifyOTP controller:', error);
     res.status(500).json({ message: 'Internal server error' });
   }
 };
