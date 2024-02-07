@@ -16,15 +16,14 @@ model User {
   lastName  String
   email     String   @unique
   password  String
-  role      Role     @relation(fields: [roleId], references: [id])
-  roleId    String
+  roles     Role[]
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
 
 model Role {
-  id          String   @id @default(uuid())
-  name        String   @unique
+  id          Int      @id @default(autoincrement())
+  name        RoleName @unique @default(EMPLOYEE)
   description String?
   users       User[]
   createdAt   DateTime @default(now())
@@ -37,4 +36,10 @@ model OTP {
   otp       String
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+enum RoleName {
+  EMPLOYEE
+  EMPLOYER
+  ADMIN
 }
