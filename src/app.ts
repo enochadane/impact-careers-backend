@@ -8,6 +8,7 @@ app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
 app.use('/api/auth', routes.authRouter);
+app.use('/api/roles', routes.roleRouter);
 
 app.get('/api/health', (req, res) => {
   res.status(200).json({ status: 'OK' });

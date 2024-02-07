@@ -1,3 +1,4 @@
 import authRouter from './auth';
+import roleRouter from './role';
 
-export default { authRouter };
+export default { authRouter, roleRouter };
