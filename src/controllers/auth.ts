@@ -1,13 +1,23 @@
 import { Request, Response } from 'express';
 import { PrismaClient } from '@prisma/client';
 
-import { signInSchema, signupSchema } from '../validators/auth';
-import { generateJWTToken, generateOTP, verifyOTPByEmail } from '../utils/auth';
+import {
+  signInSchema,
+  signupSchema,
+  verifyOTPSchema,
+} from '../validators/auth';
+import {
+  generateJWTToken,
+  generateOTP,
+  handleSignUpVerification,
+  saveOTPToDatabase,
+  verifyOTPByEmail,
+} from '../utils/auth';
 import { sendOTPByEmail } from '../utils/sendMail';
 
 const prisma = new PrismaClient();
 
-export const signup = async (req: Request, res: Response) => {
+export const signUp = async (req: Request, res: Response) => {
   try {
     const { firstName, lastName, email, roleNames } = req.body;
 
@@ -50,6 +60,14 @@ export const signup = async (req: Request, res: Response) => {
       },
     });
 
+    const otp = generateOTP();
+
+    const now = new Date();
+    const tenMinutesLater = new Date(now.getTime() + 10 * 60 * 1000);
+
+    await saveOTPToDatabase(email, otp, tenMinutesLater);
+    await sendOTPByEmail(email, otp);
+
     res
       .status(201)
       .json({ message: 'User created successfully', user: newUser });
@@ -72,6 +90,11 @@ export const signIn = async (req: Request, res: Response) => {
     }
 
     const otp = generateOTP();
+
+    const now = new Date();
+    const tenMinutesLater = new Date(now.getTime() + 10 * 60 * 1000);
+
+    await saveOTPToDatabase(email, otp, tenMinutesLater);
     await sendOTPByEmail(email, otp);
 
     res.status(200).json({ message: 'OTP sent to email successfully' });
@@ -81,11 +104,38 @@ export const signIn = async (req: Request, res: Response) => {
   }
 };
 
-export const verifyOTP = async (req: Request, res: Response) => {
+export const verifySignUpOTP = async (req: Request, res: Response) => {
   try {
     const { email, otp } = req.body;
 
-    const { error } = signInSchema.validate({
+    const { error } = verifyOTPSchema.validate({
+      email,
+      otp,
+    });
+    if (error) {
+      console.log('validation error', error);
+      return res.status(422).json({ error: error.details[0].message });
+    }
+
+    const isOTPValid = await verifyOTPByEmail(email, otp);
+
+    if (isOTPValid) {
+      handleSignUpVerification(email);
+      res.status(200).json({ message: 'Account verified successfully.' });
+    } else {
+      res.status(401).json({ message: 'Invalid OTP' });
+    }
+  } catch (error) {
+    console.error('Error in verifyOTP controller:', error);
+    res.status(500).json({ message: 'Internal server error' });
+  }
+};
+
+export const verifySignInOTP = async (req: Request, res: Response) => {
+  try {
+    const { email, otp } = req.body;
+
+    const { error } = verifyOTPSchema.validate({
       email,
       otp,
     });

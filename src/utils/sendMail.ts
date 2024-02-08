@@ -1,24 +1,29 @@
 import nodemailer from 'nodemailer';
+import { signInUpEmailTemplate } from './emailTemplate';
 
 export const sendOTPByEmail = async (
   email: string,
   otp: string,
 ): Promise<void> => {
   const transporter = nodemailer.createTransport({
-    host: 'your-smtp-host',
+    service: 'gmail',
+    host: 'smtp.gmail.com',
     port: 587,
     secure: false,
     auth: {
-      user: 'your-smtp-username',
-      pass: 'your-smtp-password',
+      user: process.env.SENDER,
+      pass: process.env.APP_PASSWORD,
     },
   });
 
   const mailOptions = {
-    from: 'your-email@example.com',
+    from: {
+      name: 'Impact Careers',
+      address: process.env.SENDER,
+    },
     to: email,
-    subject: 'Your OTP for Sign-In',
-    text: `Your OTP (One-Time Password) for sign-in is: ${otp}`,
+    subject: 'Your OTP from Impact Careers',
+    html: signInUpEmailTemplate(otp, email),
   };
 
   try {
