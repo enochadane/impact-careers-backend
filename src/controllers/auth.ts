@@ -1,7 +1,5 @@
 import { Request, Response } from 'express';
-import { v4 as uuidv4 } from 'uuid';
 import { PrismaClient } from '@prisma/client';
-import bcrypt from 'bcrypt';
 
 import { signInSchema, signupSchema } from '../validators/auth';
 import { generateJWTToken, generateOTP, verifyOTPByEmail } from '../utils/auth';
@@ -11,7 +9,7 @@ const prisma = new PrismaClient();
 
 export const signup = async (req: Request, res: Response) => {
   try {
-    const { firstName, lastName, email, password, roles } = req.body;
+    const { firstName, lastName, email, roleNames } = req.body;
 
     const existingUser = await prisma.user.findUnique({
       where: {
@@ -28,24 +26,27 @@ export const signup = async (req: Request, res: Response) => {
       firstName,
       lastName,
       email,
-      password,
-      roles,
+      roleNames,
     });
     if (error) {
       console.log('validation error', error);
       return res.status(422).json({ error: error.details[0].message });
     }
 
-    const hashedPassword = await bcrypt.hash(password, 10);
+    const roles = await prisma.role.findMany({
+      where: {
+        name: { in: roleNames },
+      },
+    });
 
     const newUser = await prisma.user.create({
       data: {
-        id: uuidv4(),
         firstName,
         lastName,
         email,
-        password: hashedPassword,
-        roles,
+        roles: {
+          connect: roles.map((role) => ({ id: role.id })),
+        },
       },
     });
 
