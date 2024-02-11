@@ -1,11 +1,18 @@
 import express from 'express';
+import helmet from 'helmet';
+
 import routes from './routes';
+import middlewares from './middlewares';
 
 const PORT = 3000;
 const app = express();
 
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
+
+app.use(helmet());
+
+app.options('*', middlewares.corsHandler);
 
 app.use('/api/auth', routes.authRouter);
 app.use('/api/roles', routes.roleRouter);
