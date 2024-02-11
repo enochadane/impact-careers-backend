@@ -1,6 +1,9 @@
 import { Request, Response } from 'express';
 import { PrismaClient } from '@prisma/client';
 
+import { OAuth2Client } from 'google-auth-library';
+const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
+
 import {
   signInSchema,
   signupSchema,
@@ -156,5 +159,144 @@ export const verifySignInOTP = async (req: Request, res: Response) => {
   } catch (error) {
     console.error('Error in verifyOTP controller:', error);
     res.status(500).json({ message: 'Internal server error' });
+  }
+};
+
+export const continueWithGoogle = async (req: Request, res: Response) => {
+  try {
+    const token = req.body.token;
+
+    const ticket = await client.verifyIdToken({
+      idToken: token,
+      audience: process.env.GOOGLE_CLIENT_ID,
+    });
+
+    const payload = ticket.getPayload();
+    const email = payload.email;
+    const firstName = payload.name;
+    const lastName = payload.family_name;
+
+    let user = await prisma.user.findUnique({ where: { email } });
+
+    if (user) {
+      const accessToken = generateJWTToken(user.email);
+      res.status(200).json({ accessToken });
+    } else {
+      user = await prisma.user.create({
+        data: {
+          email,
+          firstName,
+          lastName,
+        },
+      });
+
+      const accessToken = generateJWTToken(user.email);
+      res.status(201).json({ accessToken });
+    }
+  } catch (error) {
+    console.error('Error during Google Sign-In:', error);
+    res.status(500).json({ message: 'Internal server error' });
+  }
+};
+
+export const continueWithLinkedIn = async (req: Request, res: Response) => {
+  try {
+    const { linkedinAccessToken } = req.body;
+
+    const linkedinUserData = await validateLinkedInToken(linkedinAccessToken);
+
+    if (!linkedinUserData) {
+      return res.status(401).json({ message: 'Invalid LinkedIn access token' });
+    }
+
+    let user = await prisma.user.findUnique({
+      where: { email: linkedinUserData.email },
+    });
+
+    if (user) {
+      const accessToken = generateJWTToken(user.email);
+      res.status(200).json({ accessToken });
+    } else {
+      user = await prisma.user.create({
+        data: {
+          email: linkedinUserData.email,
+          firstName: linkedinUserData.firstName,
+          lastName: linkedinUserData.lastName,
+        },
+      });
+
+      const accessToken = generateJWTToken(user.email);
+      res.status(201).json({ accessToken });
+    }
+  } catch (error) {
+    console.error('Error during LinkedIn Sign-In:', error);
+    res.status(500).json({ message: 'Internal server error' });
+  }
+};
+
+const validateLinkedInToken = async (accessToken) => {
+  try {
+    console.log(accessToken);
+    const linkedinUserData = {
+      email: 'example@example.com',
+      firstName: 'John',
+      lastName: 'Doe',
+    };
+
+    return linkedinUserData;
+  } catch (error) {
+    console.error('Error validating LinkedIn token:', error);
+    return null;
+  }
+};
+
+export const continueWithFacebook = async (req: Request, res: Response) => {
+  try {
+    const { facebookAccessToken } = req.body;
+
+    const facebookUserData = await validateFacebookToken(facebookAccessToken);
+
+    if (!facebookUserData) {
+      return res.status(401).json({ message: 'Invalid Facebook access token' });
+    }
+
+    let user = await prisma.user.findUnique({
+      where: { email: facebookUserData.email },
+    });
+
+    if (user) {
+      const accessToken = generateJWTToken(user.email);
+      res.status(200).json({ accessToken });
+    } else {
+      user = await prisma.user.create({
+        data: {
+          email: facebookUserData.email,
+          firstName: facebookUserData.firstName,
+          lastName: facebookUserData.lastName,
+        },
+      });
+
+      const accessToken = generateJWTToken(user.email);
+      res.status(201).json({ accessToken });
+    }
+  } catch (error) {
+    console.error('Error during Facebook Sign-In:', error);
+    res.status(500).json({ message: 'Internal server error' });
+  }
+};
+
+const validateFacebookToken = async (accessToken) => {
+  try {
+    console.log(accessToken);
+    const facebookUserData = {
+      email: 'example@example.com',
+      firstName: 'John',
+      lastName: 'Doe',
+    };
+
+    return facebookUserData;
+  } catch (error) {
+    console.error('Error validating Facebook token:', error);
+    return null;
   }
 };
