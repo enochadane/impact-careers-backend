@@ -1,8 +1,17 @@
 import { Request, Response } from 'express';
 import { PrismaClient } from '@prisma/client';
-
 import { OAuth2Client } from 'google-auth-library';
+import axios from 'axios';
+
 const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
+
+const FACEBOOK_APP_ID = process.env.FACEBOOK_APP_ID;
+const FACEBOOK_APP_SECRET = process.env.FACEBOOK_APP_SECRET;
+
+const LINKEDIN_CLIENT_ID = process.env.LINKEDIN_CLIENT_ID;
+const LINKEDIN_CLIENT_SECRET = process.env.LINKEDIN_CLIENT_SECRET;
+
+const REDIRECT_URI = 'http://localhost:3000/auth/facebook/callback';
 
 import {
   signInSchema,
@@ -187,6 +196,7 @@ export const continueWithGoogle = async (req: Request, res: Response) => {
           email,
           firstName,
           lastName,
+          verified: true,
         },
       });
 
@@ -199,14 +209,37 @@ export const continueWithGoogle = async (req: Request, res: Response) => {
   }
 };
 
+export const initiateLinkedinLogin = async (req: Request, res: Response) => {
+  const url = `https://www.linkedin.com/oauth/v2/authorization?client_id=${LINKEDIN_CLIENT_ID}&redirect_uri=${REDIRECT_URI}&response_type=code&scope=r_liteprofile`;
+  res.redirect(url);
+};
+
 export const continueWithLinkedIn = async (req: Request, res: Response) => {
+  const { code } = req.query;
+
   try {
-    const { linkedinAccessToken } = req.body;
+    const tokenResponse = await axios.post(
+      'https://www.linkedin.com/oauth/v2/accessToken',
+      {
+        grant_type: 'authorization_code',
+        code,
+        client_id: LINKEDIN_CLIENT_ID,
+        client_secret: LINKEDIN_CLIENT_SECRET,
+        redirect_uri: REDIRECT_URI,
+      },
+    );
 
-    const linkedinUserData = await validateLinkedInToken(linkedinAccessToken);
+    const accessToken = tokenResponse.data.access_token;
 
+    const userInfoResponse = await axios.get('https://api.linkedin.com/v2/me', {
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+      },
+    });
+
+    const linkedinUserData = userInfoResponse.data;
     if (!linkedinUserData) {
-      return res.status(401).json({ message: 'Invalid LinkedIn access token' });
+      return res.status(401).json({ message: 'Invalid Facebook access token' });
     }
 
     let user = await prisma.user.findUnique({
@@ -222,39 +255,39 @@ export const continueWithLinkedIn = async (req: Request, res: Response) => {
           email: linkedinUserData.email,
           firstName: linkedinUserData.firstName,
           lastName: linkedinUserData.lastName,
+          verified: true,
         },
       });
 
       const accessToken = generateJWTToken(user.email);
       res.status(201).json({ accessToken });
     }
+
+    res.send('Successfully logged in with LinkedIn!');
   } catch (error) {
-    console.error('Error during LinkedIn Sign-In:', error);
-    res.status(500).json({ message: 'Internal server error' });
+    console.error(error);
+    res.status(500).send('Error logging in with LinkedIn');
   }
 };
 
-const validateLinkedInToken = async (accessToken) => {
-  try {
-    console.log(accessToken);
-    const linkedinUserData = {
-      email: 'example@example.com',
-      firstName: 'John',
-      lastName: 'Doe',
-    };
-
-    return linkedinUserData;
-  } catch (error) {
-    console.error('Error validating LinkedIn token:', error);
-    return null;
-  }
+export const initiateFacebookLogin = async (req: Request, res: Response) => {
+  const url = `https://www.facebook.com/v13.0/dialog/oauth?client_id=${FACEBOOK_APP_ID}&redirect_uri=${REDIRECT_URI}&scope=email`;
+  res.redirect(url);
 };
 
 export const continueWithFacebook = async (req: Request, res: Response) => {
-  try {
-    const { facebookAccessToken } = req.body;
+  const { code } = req.query;
 
-    const facebookUserData = await validateFacebookToken(facebookAccessToken);
+  try {
+    const { data } = await axios.get(
+      `https://graph.facebook.com/v16.0/oauth/access_token?client_id=${FACEBOOK_APP_ID}&client_secret=${FACEBOOK_APP_SECRET}&code=${code}&redirect_uri=${REDIRECT_URI}`,
+    );
+
+    const { access_token } = data;
+
+    const { data: facebookUserData } = await axios.get(
+      `https://graph.facebook.com/v16.0/me?fields=name,email&access_token=${access_token}`,
+    );
 
     if (!facebookUserData) {
       return res.status(401).json({ message: 'Invalid Facebook access token' });
@@ -273,6 +306,7 @@ export const continueWithFacebook = async (req: Request, res: Response) => {
           email: facebookUserData.email,
           firstName: facebookUserData.firstName,
           lastName: facebookUserData.lastName,
+          verified: true,
         },
       });
 
@@ -282,21 +316,5 @@ export const continueWithFacebook = async (req: Request, res: Response) => {
   } catch (error) {
     console.error('Error during Facebook Sign-In:', error);
     res.status(500).json({ message: 'Internal server error' });
-  }
-};
-
-const validateFacebookToken = async (accessToken) => {
-  try {
-    console.log(accessToken);
-    const facebookUserData = {
-      email: 'example@example.com',
-      firstName: 'John',
-      lastName: 'Doe',
-    };
-
-    return facebookUserData;
-  } catch (error) {
-    console.error('Error validating Facebook token:', error);
-    return null;
   }
 };
