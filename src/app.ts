@@ -24,3 +24,5 @@ app.get('/api/health', (req, res) => {
 app.listen(PORT, () => {
   return console.log(`Express is listening at http://localhost:${PORT}`);
 });
+
+export default app;
