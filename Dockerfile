@@ -1,13 +1,15 @@
-FROM node:18
+FROM node:18-alpine3.17
 
 WORKDIR /app
 
-COPY package.json /app
+COPY package*.json ./
 
-RUN npm install
+COPY prisma ./prisma/ 
 
-COPY . /app
+RUN npm i
+
+COPY . .
 
 EXPOSE 3000
 
-CMD [ "npm", "run", "dev" ]
+CMD ["npm", "run", "dev"]
