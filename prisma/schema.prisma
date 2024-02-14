@@ -42,5 +42,4 @@ model Otp {
 enum RoleName {
   EMPLOYEE
   EMPLOYER
-  ADMIN
 }
