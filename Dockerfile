@@ -6,9 +6,9 @@ COPY package*.json ./
 
 COPY prisma ./prisma/ 
 
-RUN npx prisma generate
-
 RUN npm i
+
+RUN npx prisma generate
 
 COPY . .
 
