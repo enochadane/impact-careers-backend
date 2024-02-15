@@ -4,4 +4,8 @@
 # build
 /dist
 
-.env
+# test
+/coverage
+
+# env
+.env*
