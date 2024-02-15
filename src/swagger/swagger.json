@@ -1,0 +1,28 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Impact Careers API with Swagger",
+    "version": "1.0.0",
+    "description": "Impact Careers API",
+    "contact": {
+      "name": "Impact Careers",
+      "url": "https://dev-backend.impactcareers.com/"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3000/api"
+    },
+    {
+      "url": "https://dev-backend.impactcareers.com/api"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Authorization",
+      "description": "Endpoints related to authorization"
+    }
+  ],
+  "consumes": ["application/json"],
+  "produces": ["application/json"]
+}

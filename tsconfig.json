@@ -4,6 +4,7 @@
     "esModuleInterop": true,
     "target": "ES5",
     "moduleResolution": "Node",
+    "resolveJsonModule": true,
     "sourceMap": true,
     "outDir": "dist",
   },
