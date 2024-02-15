@@ -1,8 +1,10 @@
 import express from 'express';
 import helmet from 'helmet';
+import swaggerUI from 'swagger-ui-express';
 
 import routes from './routes';
 import middlewares from './middlewares';
+import { getSwaggerDoc } from './utils/swaggerConfig';
 
 const PORT = 3000;
 const app = express();
@@ -13,6 +15,28 @@ app.use(express.json());
 app.use(helmet());
 
 app.options('*', middlewares.corsHandler);
+
+const options = {
+  swaggerOptions: {
+    authAction: {
+      JWT: {
+        name: 'JWT',
+        schema: {
+          type: 'apiKey',
+          in: 'header',
+          name: 'Authorization',
+          description: '',
+        },
+        value: 'Bearer <JWT>',
+      },
+    },
+  },
+};
+
+(async () => {
+  const swagger = await getSwaggerDoc();
+  app.use('/api-docs', swaggerUI.serve, swaggerUI.setup(swagger, options));
+})();
 
 app.use('/api/auth', routes.authRouter);
 app.use('/api/roles', routes.roleRouter);
