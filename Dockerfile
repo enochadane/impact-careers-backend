@@ -4,11 +4,7 @@ WORKDIR /app
 
 COPY package*.json ./
 
-COPY prisma ./prisma/ 
-
 RUN npm i
-
-RUN npx prisma generate
 
 COPY . .
 
