@@ -15,7 +15,7 @@
             ],
             "essential": true,
             "entryPoint": [],
-            "command": ["npx", "prisma", "generate"],
+            "command": [],
             "environment": [],
             "environmentFiles": [],
             "mountPoints": [],
