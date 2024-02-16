@@ -4,8 +4,6 @@ WORKDIR /app
 
 COPY package*.json ./
 
-COPY prisma ./
-
 RUN npm i
 
 COPY . .
