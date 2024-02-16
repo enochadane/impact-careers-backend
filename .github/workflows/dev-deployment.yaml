@@ -39,6 +39,12 @@ jobs:
           echo "JWT_SECRET_KEY=${{ secrets.JWT_SECRET_KEY_DEV }}" >> .env
           echo "SENDER=impactcareers98@gmail.com" >> .env
           echo "APP_PASSWORD=${{ secrets.APP_PASSWORD_DEV }}" >> .env
+          echo "GOOGLE_CLIENT_ID=${{ secrets.GOOGLE_CLIENT_ID_DEV }}" >> .env
+          echo "GOOGLE_CLIENT_SECRET=${{ secrets.GOOGLE_CLIENT_SECRET_DEV }}" >> .env
+          echo "FACEBOOK_APP_ID=${{ secrets.FACEBOOK_APP_ID_DEV }}" >> .env
+          echo "FACEBOOK_APP_SECRET=${{ secrets.FACEBOOK_APP_SECRET_DEV }}" >> .env
+          echo "LINKEDIN_CLIENT_ID=${{ secrets.LINKEDIN_CLIENT_ID_DEV }}" >> .env
+          echo "LINKEDIN_CLIENT_SECRET=${{ secrets.LINKEDIN_CLIENT_SECRET_DEV }}" >> .env
 
       - name: Run Trivy vulnerability scanner in repo mode
         uses: aquasecurity/trivy-action@master
