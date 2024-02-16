@@ -4,7 +4,7 @@ import cors from 'cors';
 import swaggerUI from 'swagger-ui-express';
 
 import routes from './routes';
-import middlewares from './middlewares';
+// import middlewares from './middlewares';
 import { getSwaggerDoc } from './utils/swaggerConfig';
 
 const PORT = 3000;
@@ -16,7 +16,7 @@ app.use(express.json());
 app.use(helmet());
 app.use(cors());
 
-app.options('*', middlewares.corsHandler);
+// app.options('*', middlewares.corsHandler);
 
 const options = {
   swaggerOptions: {
