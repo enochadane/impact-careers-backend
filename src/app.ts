@@ -1,5 +1,6 @@
 import express from 'express';
 import helmet from 'helmet';
+import cors from 'cors';
 import swaggerUI from 'swagger-ui-express';
 
 import routes from './routes';
@@ -13,6 +14,7 @@ app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
 app.use(helmet());
+app.use(cors());
 
 app.options('*', middlewares.corsHandler);
 
