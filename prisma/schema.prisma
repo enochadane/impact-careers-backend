@@ -17,6 +17,7 @@ model User {
   email     String   @unique
   roles     Role[]
   verified  Boolean  @default(false)
+  survey    Survey?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
@@ -37,6 +38,103 @@ model Otp {
   expiresAt DateTime
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+model Location {
+  id        String     @id @default(uuid())
+  country   String
+  region    String
+  city      String
+  idealJobs IdealJob[]
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+}
+
+model Survey {
+  id                String          @id @default(uuid())
+  userId            String          @unique
+  user              User            @relation(fields: [userId], references: [id])
+  legallyAuthorized Boolean
+  bio               String
+  idealJob          IdealJob?
+  skills            Skill[]
+  workHistory       WorkHistory[]
+  certifications    Certification[]
+  education         Education[]
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+}
+
+model Skill {
+  id        String     @id @default(uuid())
+  name      String
+  surveys   Survey[]
+  idealJobs IdealJob[]
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+}
+
+model WorkHistory {
+  id             String   @id @default(uuid())
+  jobTitle       String
+  companyName    String
+  industry       String
+  employmentType String
+  locationType   String
+  startDate      DateTime
+  endDate        DateTime
+  description    String
+  surveyId       String
+  survey         Survey   @relation(fields: [surveyId], references: [id])
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model Certification {
+  id                  String   @id @default(uuid())
+  title               String
+  issuingOrganization String
+  issueDate           DateTime
+  expirationDate      DateTime
+  credentialId        String
+  credentialUrl       String
+  surveyId            String
+  survey              Survey   @relation(fields: [surveyId], references: [id])
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+}
+
+model Education {
+  id           String   @id @default(uuid())
+  school       String
+  degree       String
+  fieldOfStudy String
+  startDate    DateTime
+  endDate      DateTime
+  grade        String
+  description  String
+  survey       Survey   @relation(fields: [surveyId], references: [id])
+  surveyId     String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model IdealJob {
+  id                      String    @id @default(uuid())
+  jobTitle                String
+  preferredIndustry       String
+  employmentType          String
+  locationType            String
+  preferredCompensation   String
+  preferredLocation       Location? @relation(fields: [preferredLocationId], references: [id])
+  preferredLocationId     String
+  skills                  Skill[]
+  desiredResponsibilities String[]
+  additionalComments      String
+  survey                  Survey    @relation(fields: [surveyId], references: [id])
+  surveyId                String    @unique
+  createdAt               DateTime  @default(now())
+  updatedAt               DateTime  @updatedAt
 }
 
 enum RoleName {
