@@ -40,29 +40,32 @@ model Otp {
   updatedAt DateTime @updatedAt
 }
 
-model Location {
-  id        String     @id @default(uuid())
-  country   String
-  region    String
-  city      String
-  idealJobs IdealJob[]
-  createdAt DateTime   @default(now())
-  updatedAt DateTime   @updatedAt
+model Survey {
+  id               String                  @id @default(uuid())
+  userId           String                  @unique
+  user             User                    @relation(fields: [userId], references: [id])
+  genralInfo       GeneralInfo?
+  idealJob         IdealJob?
+  skills           Skill[]
+  workHistory      WorkHistory[]
+  certifications   Certification[]
+  education        Education[]
+  completionStatus SectionCompletionStatus @default(PENDING)
+  createdAt        DateTime                @default(now())
+  updatedAt        DateTime                @updatedAt
 }
 
-model Survey {
-  id                String          @id @default(uuid())
-  userId            String          @unique
-  user              User            @relation(fields: [userId], references: [id])
+model GeneralInfo {
+  id                String   @id @default(uuid())
   legallyAuthorized Boolean
   bio               String
-  idealJob          IdealJob?
-  skills            Skill[]
-  workHistory       WorkHistory[]
-  certifications    Certification[]
-  education         Education[]
-  createdAt         DateTime        @default(now())
-  updatedAt         DateTime        @updatedAt
+  currentCountry    String
+  currentRegion     String
+  currentCity       String
+  survey            Survey   @relation(fields: [surveyId], references: [id])
+  surveyId          String   @unique
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
 }
 
 model Skill {
@@ -120,24 +123,30 @@ model Education {
 }
 
 model IdealJob {
-  id                      String    @id @default(uuid())
+  id                      String   @id @default(uuid())
   jobTitle                String
   preferredIndustry       String
   employmentType          String
   locationType            String
   preferredCompensation   String
-  preferredLocation       Location? @relation(fields: [preferredLocationId], references: [id])
-  preferredLocationId     String
+  preferredCountry        String
+  preferredRegion         String
+  preferredCity           String
   skills                  Skill[]
   desiredResponsibilities String[]
   additionalComments      String
-  survey                  Survey    @relation(fields: [surveyId], references: [id])
-  surveyId                String    @unique
-  createdAt               DateTime  @default(now())
-  updatedAt               DateTime  @updatedAt
+  survey                  Survey   @relation(fields: [surveyId], references: [id])
+  surveyId                String   @unique
+  createdAt               DateTime @default(now())
+  updatedAt               DateTime @updatedAt
 }
 
 enum RoleName {
   EMPLOYEE
   EMPLOYER
+}
+
+enum SectionCompletionStatus {
+  PENDING
+  COMPLETED
 }
