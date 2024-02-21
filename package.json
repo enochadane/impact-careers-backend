@@ -4,7 +4,7 @@
   "description": "This is the backend for impact careers application",
   "main": "dist/app.js",
   "scripts": {
-    "start": "tsc && node dist/app.js",
+    "start": "NODE_ENV=production tsc && node dist/app.js",
     "dev": "NODE_ENV=local nodemon src/app.ts",
     "prisma:generate": "dotenv -e .env prisma generate",
     "prisma:db:push": "dotenv -e .env prisma db push",
