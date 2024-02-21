@@ -72,6 +72,12 @@ export const signUp = async (req: Request, res: Response) => {
       },
     });
 
+    await prisma.survey.create({
+      data: {
+        userId: newUser.id,
+      },
+    });
+
     const otp = generateOTP();
 
     const now = new Date();

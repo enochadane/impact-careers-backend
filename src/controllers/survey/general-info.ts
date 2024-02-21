@@ -46,3 +46,48 @@ export const createGeneralInfo = async (req: Request, res: Response) => {
     res.status(500).json({ message: 'Internal server error' });
   }
 };
+
+export const getGeneralInfo = async (req: Request, res: Response) => {
+  try {
+    const { surveyId } = req.params;
+
+    const generalInfo = await prisma.generalInfo.findUnique({
+      where: {
+        surveyId: surveyId,
+      },
+    });
+
+    if (!generalInfo) {
+      return res.status(404).json({ message: 'General Info not found' });
+    }
+
+    res.status(200).json({ generalInfo });
+  } catch (error) {
+    console.error('Error in getGeneralInfo controller:', error);
+    res.status(500).json({ message: 'Internal server error' });
+  }
+};
+
+export const updateGeneralInfo = async (req: Request, res: Response) => {
+  try {
+    const { surveyId } = req.params;
+    const updatedFields = req.body;
+
+    const updatedGeneralInfo = await prisma.generalInfo.update({
+      where: {
+        surveyId: surveyId,
+      },
+      data: {
+        ...updatedFields,
+      },
+    });
+
+    res.status(200).json({
+      message: 'General Info updated successfully',
+      updatedGeneralInfo,
+    });
+  } catch (error) {
+    console.error('Error in updateGeneralInfo controller:', error);
+    res.status(500).json({ message: 'Internal server error' });
+  }
+};
