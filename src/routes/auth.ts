@@ -1,15 +1,18 @@
+import { Router } from 'express';
 import {
   signIn,
   signUp,
   verifySignUpOTP,
   verifySignInOTP,
+} from '../controllers/auth';
+import {
+  initiateGoogleLogin,
   continueWithGoogle,
   continueWithLinkedIn,
   continueWithFacebook,
   initiateFacebookLogin,
   initiateLinkedinLogin,
-} from '../controllers/auth';
-import { Router } from 'express';
+} from '../controllers/oauth';
 
 const router = Router();
 
@@ -19,7 +22,8 @@ router.route('/signin').post(signIn);
 router.route('/signup/verify-otp').post(verifySignUpOTP);
 router.route('/signin/verify-otp').post(verifySignInOTP);
 
-router.route('/google').post(continueWithGoogle);
+router.route('/google').post(initiateGoogleLogin);
+router.route('/google/callback').get(continueWithGoogle);
 
 router.route('/linkedin').get(initiateLinkedinLogin);
 router.route('/linkedin/callback').get(continueWithLinkedIn);

@@ -1,0 +1,9 @@
+const JWT_ACCESS_TOKEN_SECRET_KEY = process.env.JWT_ACCESS_TOKEN_SECRET_KEY;
+const JWT_REFRESH_TOKEN_SECRET_KEY = process.env.JWT_REFRESH_TOKEN_SECRET_KEY;
+
+const configs = {
+  JWT_ACCESS_TOKEN_SECRET_KEY,
+  JWT_REFRESH_TOKEN_SECRET_KEY,
+};
+
+export default configs;
