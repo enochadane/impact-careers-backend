@@ -7,18 +7,6 @@ const prisma = new PrismaClient();
 
 export const createGeneralInfo = async (req: Request, res: Response) => {
   try {
-    const params = req.params;
-    const body = req.body;
-    const { error } = generalInfoSchema.validate({
-      params,
-      body,
-    });
-    if (error) {
-      console.log('validation error', error);
-      return res.status(422).json({ error: error.details[0].message });
-    }
-
-    const { surveyId } = req.params;
     const {
       legallyAuthorized,
       bio,
@@ -27,6 +15,29 @@ export const createGeneralInfo = async (req: Request, res: Response) => {
       currentCity,
     } = req.body;
 
+    const { error } = generalInfoSchema.validate({
+      legallyAuthorized,
+      bio,
+      currentCountry,
+      currentRegion,
+      currentCity,
+    });
+    if (error) {
+      console.log('validation error', error);
+      return res.status(422).json({ error: error.details[0].message });
+    }
+
+    const user = res.locals.user;
+    const survey = await prisma.survey.findUnique({
+      where: {
+        userId: user.id,
+      },
+    });
+
+    if (!survey) {
+      return res.status(404).json({ message: 'Survey not found' });
+    }
+
     const generalInfo = await prisma.generalInfo.create({
       data: {
         legallyAuthorized,
@@ -34,7 +45,7 @@ export const createGeneralInfo = async (req: Request, res: Response) => {
         currentCountry,
         currentRegion,
         currentCity,
-        surveyId,
+        surveyId: survey.id,
       },
     });
 
@@ -49,11 +60,20 @@ export const createGeneralInfo = async (req: Request, res: Response) => {
 
 export const getGeneralInfo = async (req: Request, res: Response) => {
   try {
-    const { surveyId } = req.params;
+    const user = res.locals.user;
+    const survey = await prisma.survey.findUnique({
+      where: {
+        userId: user.id,
+      },
+    });
+
+    if (!survey) {
+      return res.status(404).json({ message: 'Survey not found' });
+    }
 
     const generalInfo = await prisma.generalInfo.findUnique({
       where: {
-        surveyId: surveyId,
+        surveyId: survey.id,
       },
     });
 
@@ -70,15 +90,47 @@ export const getGeneralInfo = async (req: Request, res: Response) => {
 
 export const updateGeneralInfo = async (req: Request, res: Response) => {
   try {
-    const { surveyId } = req.params;
-    const updatedFields = req.body;
+    const {
+      legallyAuthorized,
+      bio,
+      currentCountry,
+      currentRegion,
+      currentCity,
+    } = req.body;
+
+    const { error } = generalInfoSchema.validate({
+      legallyAuthorized,
+      bio,
+      currentCountry,
+      currentRegion,
+      currentCity,
+    });
+    if (error) {
+      console.log('validation error', error);
+      return res.status(422).json({ error: error.details[0].message });
+    }
+
+    const user = res.locals.user;
+    const survey = await prisma.survey.findUnique({
+      where: {
+        userId: user.id,
+      },
+    });
+
+    if (!survey) {
+      return res.status(404).json({ message: 'Survey not found' });
+    }
 
     const updatedGeneralInfo = await prisma.generalInfo.update({
       where: {
-        surveyId: surveyId,
+        surveyId: survey.id,
       },
       data: {
-        ...updatedFields,
+        legallyAuthorized,
+        bio,
+        currentCountry,
+        currentRegion,
+        currentCity,
       },
     });
 

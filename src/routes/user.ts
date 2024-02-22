@@ -4,6 +4,6 @@ import { isAuthorized } from '../middlewares/auth';
 
 const router = Router();
 
-router.get('/', isAuthorized, getUserInfo);
+router.route('/').get(isAuthorized, getUserInfo);
 
 export default router;
