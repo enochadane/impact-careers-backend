@@ -8,13 +8,13 @@ import {
   verifyOTPSchema,
 } from '../validators/auth';
 import {
-  generateJWTToken,
   generateOTP,
   handleSignUpVerification,
   saveOTPToDatabase,
   verifyOTPByEmail,
 } from '../utils/auth';
 import { sendOTPByEmail } from '../utils/sendMail';
+import { getAccessToken } from '../services/auth-token';
 
 dotenv.config({
   path: process.env.NODE_ENV === 'production' ? '.env' : '.env.local',
@@ -132,9 +132,13 @@ export const verifySignUpOTP = async (req: Request, res: Response) => {
 
     if (isOTPValid) {
       handleSignUpVerification(email);
-      res.status(200).json({ message: 'Account verified successfully.' });
+      const accessToken = await getAccessToken({ email });
+
+      res
+        .status(201)
+        .json({ accessToken, message: 'Account verified successfully' });
     } else {
-      res.status(401).json({ message: 'Invalid OTP' });
+      res.status(401).json({ message: 'Invalid or expired OTP' });
     }
   } catch (error) {
     console.error('Error in verifyOTP controller:', error);
@@ -158,11 +162,13 @@ export const verifySignInOTP = async (req: Request, res: Response) => {
     const isOTPValid = await verifyOTPByEmail(email, otp);
 
     if (isOTPValid) {
-      const token = generateJWTToken(email);
+      const accessToken = await getAccessToken({ email });
 
-      res.status(200).json({ token });
+      res
+        .status(200)
+        .json({ accessToken, message: 'User signed in successfully' });
     } else {
-      res.status(401).json({ message: 'Invalid OTP' });
+      res.status(401).json({ message: 'Invalid or expired OTP' });
     }
   } catch (error) {
     console.error('Error in verifyOTP controller:', error);
