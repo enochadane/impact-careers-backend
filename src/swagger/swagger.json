@@ -106,7 +106,7 @@
       "post": {
         "tags": ["Authorization"],
         "summary": "Verify signup",
-        "description": "Verify using otp code sent to user email on signup",
+        "description": "Verify using otp code sent to user email on signup. This endpoint gets the account verified.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -174,6 +174,40 @@
             }
           }
         },
+        "responses": {
+          "200": {
+            "description": "Success response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/user": {
+      "get": {
+        "tags": ["User"],
+        "summary": "Get User Details",
+        "description": "Retrieve user details for authenticated users",
+        "security": [
+          {
+            "bearerAuthorization": []
+          }
+        ],
         "responses": {
           "200": {
             "description": "Success response",

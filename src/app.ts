@@ -4,7 +4,6 @@ import cors from 'cors';
 import swaggerUI from 'swagger-ui-express';
 
 import routes from './routes';
-// import middlewares from './middlewares';
 import { getSwaggerDoc } from './utils/swaggerConfig';
 
 const PORT = 3000;
@@ -15,8 +14,6 @@ app.use(express.json());
 
 app.use(helmet());
 app.use(cors());
-
-// app.options('*', middlewares.corsHandler);
 
 const options = {
   swaggerOptions: {
@@ -42,6 +39,7 @@ const options = {
 
 app.use('/api/auth', routes.authRouter);
 app.use('/api/roles', routes.roleRouter);
+app.use('/api/user', routes.userRouter);
 
 app.get('/api/health', (req, res) => {
   res.status(200).json({ status: 'OK' });
