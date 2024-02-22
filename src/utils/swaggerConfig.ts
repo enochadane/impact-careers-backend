@@ -26,7 +26,7 @@ const getSwaggerDoc = async () => {
 const getServerUrlForSwagger = () => {
   switch (env) {
     case environments.LOCAL:
-      return 'http://localhost:3000/api';
+      return 'https://dev-backend.impactcareers.com/api';
     case environments.DEV:
       return 'https://dev-backend.impactcareers.com/api';
   }

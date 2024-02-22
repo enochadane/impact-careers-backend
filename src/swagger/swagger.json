@@ -231,6 +231,130 @@
           }
         }
       }
+    },
+    "/survey/general-info": {
+      "post": {
+        "tags": ["Surveys"],
+        "summary": "Create General Information",
+        "description": "Creates general information for a specific survey.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GeneralInfo"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuthorization": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "General information created successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/bad-request"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/internal-server-error"
+          }
+        }
+      },
+      "get": {
+        "tags": ["Surveys"],
+        "summary": "Get General Information",
+        "description": "Retrieves general information for a specific survey.",
+        "security": [
+          {
+            "bearerAuthorization": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "General information retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/not-found"
+          },
+          "500": {
+            "$ref": "#/components/responses/internal-server-error"
+          }
+        }
+      },
+      "patch": {
+        "tags": ["Surveys"],
+        "summary": "Update General Information",
+        "description": "Updates general information for a specific survey.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GeneralInfoUpdate"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuthorization": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "General information updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/bad-request"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/internal-server-error"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -376,6 +500,63 @@
             "type": "string",
             "example": "test1@test.com",
             "description": "User email address"
+          }
+        }
+      },
+      "GeneralInfo": {
+        "type": "object",
+        "properties": {
+          "legallyAuthorized": {
+            "type": "boolean",
+            "description": "Whether the user is legally authorized to complete the survey."
+          },
+          "bio": {
+            "type": "string",
+            "description": "A short bio about the user."
+          },
+          "currentCountry": {
+            "type": "string",
+            "description": "The user's current country."
+          },
+          "currentRegion": {
+            "type": "string",
+            "description": "The user's current region."
+          },
+          "currentCity": {
+            "type": "string",
+            "description": "The user's current city."
+          }
+        },
+        "required": [
+          "legallyAuthorized",
+          "bio",
+          "currentCountry",
+          "currentRegion",
+          "currentCity"
+        ]
+      },
+      "GeneralInfoUpdate": {
+        "type": "object",
+        "properties": {
+          "legallyAuthorized": {
+            "type": "boolean",
+            "description": "Whether the user is legally authorized to complete the survey."
+          },
+          "bio": {
+            "type": "string",
+            "description": "A short bio about the user."
+          },
+          "currentCountry": {
+            "type": "string",
+            "description": "The user's current country."
+          },
+          "currentRegion": {
+            "type": "string",
+            "description": "The user's current region."
+          },
+          "currentCity": {
+            "type": "string",
+            "description": "The user's current city."
           }
         }
       }

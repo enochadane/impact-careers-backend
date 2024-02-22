@@ -38,13 +38,13 @@ docker-compose up -d
 
 3. Install dotenv-cli Globally (if not installed)
 
-4. Prisma Commands
-
 - If you haven't installed dotenv-cli globally yet, you can do so using npm:
 
 ```
 npm install -g dotenv-cli
 ```
+
+4. Prisma Commands
 
 ### Generating Prisma Client
 
