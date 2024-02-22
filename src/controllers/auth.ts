@@ -14,7 +14,7 @@ import {
   verifyOTPByEmail,
 } from '../utils/auth';
 import { sendOTPByEmail } from '../utils/sendMail';
-import { getAccessToken } from '../services/auth-token';
+import { getAccessToken, getRefreshToken } from '../services/auth-token';
 
 dotenv.config({
   path: process.env.NODE_ENV === 'production' ? '.env' : '.env.local',
@@ -133,10 +133,13 @@ export const verifySignUpOTP = async (req: Request, res: Response) => {
     if (isOTPValid) {
       handleSignUpVerification(email);
       const accessToken = await getAccessToken({ email });
+      const refreshToken = await getRefreshToken({ email });
 
-      res
-        .status(201)
-        .json({ accessToken, message: 'Account verified successfully' });
+      res.status(201).json({
+        message: 'Account verified successfully',
+        accessToken,
+        refreshToken,
+      });
     } else {
       res.status(401).json({ message: 'Invalid or expired OTP' });
     }
@@ -163,10 +166,13 @@ export const verifySignInOTP = async (req: Request, res: Response) => {
 
     if (isOTPValid) {
       const accessToken = await getAccessToken({ email });
+      const refreshToken = await getRefreshToken({ email });
 
-      res
-        .status(200)
-        .json({ accessToken, message: 'User signed in successfully' });
+      res.status(200).json({
+        message: 'User signed in successfully',
+        accessToken,
+        refreshToken,
+      });
     } else {
       res.status(401).json({ message: 'Invalid or expired OTP' });
     }
