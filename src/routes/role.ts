@@ -1,5 +1,5 @@
-import { getRoles, createRole, deleteRole } from '../controllers/role';
 import { Router } from 'express';
+import { getRoles, createRole, deleteRole } from '../controllers/role';
 
 const router = Router();
 
