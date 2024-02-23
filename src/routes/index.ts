@@ -2,5 +2,12 @@ import authRouter from './auth';
 import roleRouter from './role';
 import userRouter from './user';
 import surveyRouter from './survey';
+import skillRouter from './skill';
 
-export default { authRouter, roleRouter, userRouter, surveyRouter };
+export default {
+  authRouter,
+  roleRouter,
+  userRouter,
+  skillRouter,
+  surveyRouter,
+};

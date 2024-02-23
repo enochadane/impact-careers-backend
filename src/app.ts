@@ -40,6 +40,7 @@ const options = {
 app.use('/api/auth', routes.authRouter);
 app.use('/api/roles', routes.roleRouter);
 app.use('/api/user', routes.userRouter);
+app.use('/api/skills', routes.skillRouter);
 app.use('/api/survey', routes.surveyRouter);
 
 app.get('/api/health', (req, res) => {
