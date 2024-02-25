@@ -1,7 +1,10 @@
 import { Request, Response } from 'express';
 import { PrismaClient } from '@prisma/client';
 
-import { workHistorySchema } from '../../validators/survey';
+import {
+  updateWorkHistorySchema,
+  workHistorySchema,
+} from '../../validators/survey';
 
 const prisma = new PrismaClient();
 
@@ -88,7 +91,10 @@ export const getWorkHistoryById = async (req: Request, res: Response) => {
   }
 };
 
-export const getWorkHistoryBySurveyId = async (req: Request, res: Response) => {
+export const getWorkHistoriesBySurveyId = async (
+  req: Request,
+  res: Response,
+) => {
   try {
     const user = res.locals.user;
     const survey = await prisma.survey.findUnique({
@@ -96,6 +102,10 @@ export const getWorkHistoryBySurveyId = async (req: Request, res: Response) => {
         userId: user.id,
       },
     });
+
+    if (!survey) {
+      return res.status(404).json({ message: 'Survey not found' });
+    }
 
     const workHistories = await prisma.workHistory.findMany({
       where: {
@@ -123,6 +133,22 @@ export const updateWorkHistory = async (req: Request, res: Response) => {
       endDate,
       description,
     } = req.body;
+
+    const { error } = updateWorkHistorySchema.validate({
+      id,
+      jobTitle,
+      companyName,
+      industry,
+      employmentType,
+      locationType,
+      startDate,
+      endDate,
+      description,
+    });
+    if (error) {
+      console.log('Validation error', error);
+      return res.status(422).json({ error: error.details[0].message });
+    }
 
     const updatedWorkHistory = await prisma.workHistory.update({
       where: {

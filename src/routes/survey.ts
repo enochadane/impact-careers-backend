@@ -18,10 +18,17 @@ import {
 import {
   createWorkHistory,
   getWorkHistoryById,
-  getWorkHistoryBySurveyId,
+  getWorkHistoriesBySurveyId,
   updateWorkHistory,
   deleteWorkHistory,
 } from '../controllers/survey/work-history';
+import {
+  createCertification,
+  deleteCertification,
+  getCertificationById,
+  getCertificationsBySurveyId,
+  updateCertification,
+} from '../controllers/survey/certification';
 
 const router = Router();
 
@@ -41,11 +48,23 @@ router
 router
   .route('/work-history')
   .post(isAuthorized, createWorkHistory)
-  .get(isAuthorized, getWorkHistoryBySurveyId);
+  .get(isAuthorized, getWorkHistoriesBySurveyId);
+
 router
   .route('/work-history/:id')
-  .get(getWorkHistoryById)
-  .patch(updateWorkHistory)
-  .delete(deleteWorkHistory);
+  .get(isAuthorized, getWorkHistoryById)
+  .patch(isAuthorized, updateWorkHistory)
+  .delete(isAuthorized, deleteWorkHistory);
+
+router
+  .route('/certifications')
+  .post(isAuthorized, createCertification)
+  .get(isAuthorized, getCertificationsBySurveyId);
+
+router
+  .route('/certifications/:id')
+  .get(isAuthorized, getCertificationById)
+  .patch(isAuthorized, updateCertification)
+  .delete(isAuthorized, deleteCertification);
 
 export default router;
