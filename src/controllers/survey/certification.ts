@@ -3,6 +3,7 @@ import { PrismaClient } from '@prisma/client';
 import {
   certificationSchema,
   updateCertificationSchema,
+  uuidSchema,
 } from '../../validators/survey';
 
 const prisma = new PrismaClient();
@@ -95,6 +96,12 @@ export const getCertificationsBySurveyId = async (
 export const getCertificationById = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
+
+    const { error } = uuidSchema.validate(req.params);
+    if (error) {
+      return res.status(422).json({ error: error.details[0].message });
+    }
+
     const certification = await prisma.certification.findUnique({
       where: {
         id,
@@ -165,13 +172,19 @@ export const updateCertification = async (req: Request, res: Response) => {
 export const deleteCertification = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
+
+    const { error } = uuidSchema.validate(req.params);
+    if (error) {
+      return res.status(422).json({ error: error.details[0].message });
+    }
+
     await prisma.certification.delete({
       where: {
         id,
       },
     });
 
-    res.status(200).json({ message: 'Certification deleted successfully' });
+    res.status(204).json({ message: 'Certification deleted successfully' });
   } catch (error) {
     console.error('Error in deleteCertification controller:', error);
     res.status(500).json({ message: 'Internal server error' });

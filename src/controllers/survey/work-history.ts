@@ -3,6 +3,7 @@ import { PrismaClient } from '@prisma/client';
 
 import {
   updateWorkHistorySchema,
+  uuidSchema,
   workHistorySchema,
 } from '../../validators/survey';
 
@@ -72,11 +73,16 @@ export const createWorkHistory = async (req: Request, res: Response) => {
 
 export const getWorkHistoryById = async (req: Request, res: Response) => {
   try {
-    const workHistoryId = req.params.id;
+    const { id } = req.params;
+
+    const { error } = uuidSchema.validate(req.params);
+    if (error) {
+      return res.status(422).json({ error: error.details[0].message });
+    }
 
     const workHistory = await prisma.workHistory.findUnique({
       where: {
-        id: workHistoryId,
+        id,
       },
     });
 
@@ -180,13 +186,18 @@ export const deleteWorkHistory = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
 
+    const { error } = uuidSchema.validate(req.params);
+    if (error) {
+      return res.status(422).json({ error: error.details[0].message });
+    }
+
     await prisma.workHistory.delete({
       where: {
         id,
       },
     });
 
-    res.status(200).json({ message: 'Work history deleted successfully' });
+    res.status(204).json({ message: 'Work history deleted successfully' });
   } catch (error) {
     console.error('Error in deleteWorkHistory controller:', error);
     res.status(500).json({ message: 'Internal server error' });

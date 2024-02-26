@@ -114,7 +114,6 @@ model Education {
   fieldOfStudy String
   startDate    DateTime
   endDate      DateTime
-  grade        String
   description  String
   survey       Survey   @relation(fields: [surveyId], references: [id])
   surveyId     String

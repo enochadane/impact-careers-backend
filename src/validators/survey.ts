@@ -12,7 +12,7 @@ export const skillSchema = Joi.object({
   name: Joi.string().required(),
 });
 
-export const skillByIdSchema = Joi.object({
+export const uuidSchema = Joi.object({
   id: Joi.string().uuid().required(),
 });
 
@@ -60,4 +60,23 @@ export const updateCertificationSchema = Joi.object({
   expirationDate: Joi.date().iso().optional(),
   credentialId: Joi.string().optional(),
   credentialUrl: Joi.string().uri().optional(),
+});
+
+export const educationSchema = Joi.object({
+  school: Joi.string().required(),
+  degree: Joi.string().required(),
+  fieldOfStudy: Joi.string().required(),
+  startDate: Joi.date().iso().required(),
+  endDate: Joi.date().iso().required(),
+  description: Joi.string().required(),
+});
+
+export const updateEducationSchema = Joi.object({
+  id: Joi.string().uuid().required(),
+  school: Joi.string(),
+  degree: Joi.string(),
+  fieldOfStudy: Joi.string(),
+  startDate: Joi.date().iso(),
+  endDate: Joi.date().iso(),
+  description: Joi.string(),
 });

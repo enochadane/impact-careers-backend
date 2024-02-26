@@ -29,6 +29,13 @@ import {
   getCertificationsBySurveyId,
   updateCertification,
 } from '../controllers/survey/certification';
+import {
+  createEducation,
+  deleteEducation,
+  getEducationById,
+  getEducationsBySurveyId,
+  updateEducation,
+} from '../controllers/survey/education';
 
 const router = Router();
 
@@ -66,5 +73,16 @@ router
   .get(isAuthorized, getCertificationById)
   .patch(isAuthorized, updateCertification)
   .delete(isAuthorized, deleteCertification);
+
+router
+  .route('/educations')
+  .post(isAuthorized, createEducation)
+  .get(isAuthorized, getEducationsBySurveyId);
+
+router
+  .route('/educations/:id')
+  .get(isAuthorized, getEducationById)
+  .patch(isAuthorized, updateEducation)
+  .delete(isAuthorized, deleteEducation);
 
 export default router;
