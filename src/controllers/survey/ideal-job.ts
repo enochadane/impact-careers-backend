@@ -68,6 +68,17 @@ export const createIdealJob = async (req: Request, res: Response) => {
       },
     });
 
+    if (idealJob) {
+      await prisma.survey.update({
+        where: {
+          id: survey.id,
+        },
+        data: {
+          completionStatus: 'COMPLETED',
+        },
+      });
+    }
+
     res
       .status(201)
       .json({ message: 'Ideal Job created successfully', idealJob });
