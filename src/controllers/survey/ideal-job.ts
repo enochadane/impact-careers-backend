@@ -66,6 +66,9 @@ export const createIdealJob = async (req: Request, res: Response) => {
           connect: skillIds.map((id: string) => ({ id })),
         },
       },
+      include: {
+        skills: true,
+      },
     });
 
     if (idealJob) {
@@ -104,6 +107,14 @@ export const getIdealJob = async (req: Request, res: Response) => {
     const idealJob = await prisma.idealJob.findUnique({
       where: {
         surveyId: survey.id,
+      },
+      include: {
+        skills: {
+          select: {
+            id: true,
+            name: true,
+          },
+        },
       },
     });
 
