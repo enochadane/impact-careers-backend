@@ -1131,6 +1131,124 @@
         }
       }
     },
+    "/survey/ideal-job": {
+      "post": {
+        "tags": ["Ideal Job"],
+        "summary": "Create Ideal Job",
+        "description": "Creates ideal job preferences for a specific survey.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IdealJob"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuthorization": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Ideal Job created successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/bad-request"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/internal-server-error"
+          }
+        }
+      },
+      "get": {
+        "tags": ["Ideal Job"],
+        "summary": "Get Ideal Job",
+        "description": "Retrieves ideal job preferences for a specific survey.",
+        "security": [
+          {
+            "bearerAuthorization": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ideal Job retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdealJob"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/not-found"
+          },
+          "500": {
+            "$ref": "#/components/responses/internal-server-error"
+          }
+        }
+      },
+      "patch": {
+        "tags": ["Ideal Job"],
+        "summary": "Update Ideal Job",
+        "description": "Updates ideal job preferences for a specific survey.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IdealJob"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuthorization": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ideal Job updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/bad-request"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/internal-server-error"
+          }
+        }
+      }
+    },
     "/skills": {
       "post": {
         "tags": ["Skills"],
@@ -1652,6 +1770,50 @@
             "items": {
               "$ref": "#/components/schemas/Education"
             }
+          }
+        }
+      },
+      "IdealJob": {
+        "type": "object",
+        "properties": {
+          "jobTitle": {
+            "type": "string"
+          },
+          "preferredIndustry": {
+            "type": "string"
+          },
+          "employmentType": {
+            "type": "string"
+          },
+          "locationType": {
+            "type": "string"
+          },
+          "preferredCompensation": {
+            "type": "string"
+          },
+          "preferredCountry": {
+            "type": "string"
+          },
+          "preferredRegion": {
+            "type": "string"
+          },
+          "preferredCity": {
+            "type": "string"
+          },
+          "skillIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "desiredResponsibilities": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "additionalComments": {
+            "type": "string"
           }
         }
       }

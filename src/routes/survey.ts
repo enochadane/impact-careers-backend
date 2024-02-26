@@ -36,6 +36,11 @@ import {
   getEducationsBySurveyId,
   updateEducation,
 } from '../controllers/survey/education';
+import {
+  createIdealJob,
+  getIdealJob,
+  updateIdealJob,
+} from '../controllers/survey/ideal-job';
 
 const router = Router();
 
@@ -84,5 +89,11 @@ router
   .get(isAuthorized, getEducationById)
   .patch(isAuthorized, updateEducation)
   .delete(isAuthorized, deleteEducation);
+
+router
+  .route('/ideal-job')
+  .post(isAuthorized, createIdealJob)
+  .get(isAuthorized, getIdealJob)
+  .patch(isAuthorized, updateIdealJob);
 
 export default router;

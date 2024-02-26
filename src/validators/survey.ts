@@ -17,7 +17,7 @@ export const uuidSchema = Joi.object({
 });
 
 export const skillSurveySchema = Joi.object({
-  skillIds: Joi.array().items(Joi.string().required()).required(),
+  skillIds: Joi.array().items(Joi.string().uuid().required()).required(),
 });
 
 export const workHistorySchema = Joi.object({
@@ -79,4 +79,32 @@ export const updateEducationSchema = Joi.object({
   startDate: Joi.date().iso(),
   endDate: Joi.date().iso(),
   description: Joi.string(),
+});
+
+export const idealJobSchema = Joi.object({
+  jobTitle: Joi.string().required(),
+  preferredIndustry: Joi.string().required(),
+  employmentType: Joi.string().required(),
+  locationType: Joi.string().required(),
+  preferredCompensation: Joi.string().required(),
+  preferredCountry: Joi.string().required(),
+  preferredRegion: Joi.string().required(),
+  preferredCity: Joi.string().required(),
+  skillIds: Joi.array().items(Joi.string().uuid().required()).required(),
+  desiredResponsibilities: Joi.array().items(Joi.string()),
+  additionalComments: Joi.string(),
+});
+
+export const updateIdealJobSchema = Joi.object({
+  jobTitle: Joi.string(),
+  preferredIndustry: Joi.string(),
+  employmentType: Joi.string(),
+  locationType: Joi.string(),
+  preferredCompensation: Joi.string(),
+  preferredCountry: Joi.string(),
+  preferredRegion: Joi.string(),
+  preferredCity: Joi.string(),
+  skillIds: Joi.array().items(Joi.string().uuid().required()),
+  desiredResponsibilities: Joi.array().items(Joi.string()),
+  additionalComments: Joi.string(),
 });
