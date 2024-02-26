@@ -1,7 +1,7 @@
 import { Request, Response } from 'express';
 import { PrismaClient } from '@prisma/client';
 
-import { skillSchema, skillByIdSchema } from '../validators/survey';
+import { skillSchema, uuidSchema } from '../validators/survey';
 
 const prisma = new PrismaClient();
 
@@ -36,7 +36,7 @@ export const createSkill = async (req: Request, res: Response) => {
 export const getSkillById = async (req: Request, res: Response) => {
   const { id } = req.params;
 
-  const { error } = skillByIdSchema.validate({
+  const { error } = uuidSchema.validate({
     id,
   });
 
@@ -75,7 +75,7 @@ export const updateSkill = async (req: Request, res: Response) => {
   const { id } = req.params;
   const { name } = req.body;
 
-  const { error: idValidationError } = skillByIdSchema.validate({
+  const { error: idValidationError } = uuidSchema.validate({
     id,
   });
 
@@ -117,7 +117,7 @@ export const updateSkill = async (req: Request, res: Response) => {
 export const deleteSkill = async (req: Request, res: Response) => {
   const { id } = req.params;
 
-  const { error } = skillByIdSchema.validate({
+  const { error } = uuidSchema.validate({
     id,
   });
 

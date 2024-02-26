@@ -14,6 +14,19 @@ export const getSurvey = async (req: Request, res: Response) => {
       include: {
         genralInfo: true,
         skills: true,
+        workHistories: true,
+        certifications: true,
+        educations: true,
+        idealJob: {
+          include: {
+            skills: {
+              select: {
+                id: true,
+                name: true,
+              },
+            },
+          },
+        },
       },
     });
 
