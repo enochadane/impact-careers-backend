@@ -48,6 +48,18 @@ export const createWorkHistory = async (req: Request, res: Response) => {
       return res.status(404).json({ message: 'Survey not found' });
     }
 
+    const workHistoryCount = await prisma.workHistory.count({
+      where: {
+        surveyId: survey.id,
+      },
+    });
+
+    if (workHistoryCount >= 10) {
+      return res
+        .status(400)
+        .json({ message: 'Users can only save upto 10 work experiences' });
+    }
+
     const workHistory = await prisma.workHistory.create({
       data: {
         jobTitle,
@@ -119,7 +131,13 @@ export const getWorkHistoriesBySurveyId = async (
       },
     });
 
-    res.status(200).json({ workHistories });
+    const workHistoryCount = await prisma.workHistory.count({
+      where: {
+        surveyId: survey.id,
+      },
+    });
+
+    res.status(200).json({ workHistories, count: workHistoryCount });
   } catch (error) {
     console.error('Error in getAllWorkHistory controller:', error);
     res.status(500).json({ message: 'Internal server error' });

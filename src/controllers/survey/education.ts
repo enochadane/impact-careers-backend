@@ -30,6 +30,18 @@ export const createEducation = async (req: Request, res: Response) => {
       return res.status(404).json({ message: 'Survey not found' });
     }
 
+    const educationsCount = await prisma.education.count({
+      where: {
+        surveyId: survey.id,
+      },
+    });
+
+    if (educationsCount >= 5) {
+      return res
+        .status(400)
+        .json({ message: 'Users can only save upto 5 education records' });
+    }
+
     const newEducation = await prisma.education.create({
       data: {
         school,
@@ -71,7 +83,13 @@ export const getEducationsBySurveyId = async (req: Request, res: Response) => {
       },
     });
 
-    res.status(200).json({ educations });
+    const educationsCount = await prisma.education.count({
+      where: {
+        surveyId: survey.id,
+      },
+    });
+
+    res.status(200).json({ educations, count: educationsCount });
   } catch (error) {
     console.error('Error in getEducationsBySurveyId controller:', error);
     res.status(500).json({ message: 'Internal server error' });

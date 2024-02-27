@@ -43,6 +43,18 @@ export const createCertification = async (req: Request, res: Response) => {
       return res.status(404).json({ message: 'Survey not found' });
     }
 
+    const certificationsCount = await prisma.certification.count({
+      where: {
+        surveyId: survey.id,
+      },
+    });
+
+    if (certificationsCount >= 10) {
+      return res
+        .status(400)
+        .json({ message: 'Users can only save upto 10 certifications' });
+    }
+
     const certification = await prisma.certification.create({
       data: {
         title,
@@ -86,7 +98,13 @@ export const getCertificationsBySurveyId = async (
       },
     });
 
-    res.status(200).json({ certifications });
+    const certificationsCount = await prisma.certification.count({
+      where: {
+        surveyId: survey.id,
+      },
+    });
+
+    res.status(200).json({ certifications, count: certificationsCount });
   } catch (error) {
     console.error('Error in getAllCertifications controller:', error);
     res.status(500).json({ message: 'Internal server error' });
