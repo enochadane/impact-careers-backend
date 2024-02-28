@@ -161,7 +161,7 @@ export const continueWithLinkedIn = async (req: Request, res: Response) => {
 };
 
 export const initiateFacebookLogin = async (req: Request, res: Response) => {
-  const url = `https://www.facebook.com/v13.0/dialog/oauth?client_id=${FACEBOOK_CLIENT_ID}&redirect_uri=${FACEBOOK_REDIRECT_URI}&scope=email`;
+  const url = `https://www.facebook.com/v13.0/dialog/oauth?client_id=${FACEBOOK_CLIENT_ID}&redirect_uri=${FACEBOOK_REDIRECT_URI}&state=987654321`;
   res.status(200).json({ url });
 };
 
