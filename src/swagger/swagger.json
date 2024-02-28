@@ -1707,10 +1707,6 @@
       "Certification": {
         "type": "object",
         "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
           "title": {
             "type": "string"
           },
@@ -1719,11 +1715,11 @@
           },
           "issueDate": {
             "type": "string",
-            "format": "date"
+            "format": "date-time"
           },
           "expirationDate": {
             "type": "string",
-            "format": "date"
+            "format": "date-time"
           },
           "credentialId": {
             "type": "string"
@@ -1736,10 +1732,6 @@
       "Education": {
         "type": "object",
         "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
           "school": {
             "type": "string"
           },
