@@ -4,12 +4,10 @@ WORKDIR /app
 
 COPY package*.json ./
 
-COPY prisma ./
-
-RUN npm i
+RUN npm ci
 
 COPY . .
 
 EXPOSE 3000
 
-CMD ["npm", "run", "dev"]
+CMD ["sh", "-c", "npx prisma generate && npm run dev"]
