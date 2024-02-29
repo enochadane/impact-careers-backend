@@ -36,15 +36,19 @@ jobs:
       - name: Set env vars # echo "variable=value" > .env
         run: |
           echo "DATABASE_URL=${{ secrets.DATABASE_URL_DEV }}" >> .env
-          echo "JWT_SECRET_KEY=${{ secrets.JWT_SECRET_KEY_DEV }}" >> .env
+          echo "JWT_ACCESS_TOKEN_SECRET_KEY=${{ secrets.JWT_ACCESS_TOKEN_SECRET_KEY_DEV }}" >> .env
+          echo "JWT_REFRESH_TOKEN_SECRET_KEY=${{ secrets.JWT_REFRESH_TOKEN_SECRET_KEY_DEV }}" >> .env
           echo "SENDER=impactcareers98@gmail.com" >> .env
           echo "APP_PASSWORD=${{ secrets.APP_PASSWORD_DEV }}" >> .env
           echo "GOOGLE_CLIENT_ID=${{ secrets.GOOGLE_CLIENT_ID_DEV }}" >> .env
           echo "GOOGLE_CLIENT_SECRET=${{ secrets.GOOGLE_CLIENT_SECRET_DEV }}" >> .env
-          echo "FACEBOOK_APP_ID=${{ secrets.FACEBOOK_APP_ID_DEV }}" >> .env
-          echo "FACEBOOK_APP_SECRET=${{ secrets.FACEBOOK_APP_SECRET_DEV }}" >> .env
+          echo "GOOGLE_REDIRECT_URI=${{ secrets.GOOGLE_REDIRECT_URI_DEV }}" >> .env
+          echo "FACEBOOK_CLIENT_ID=${{ secrets.FACEBOOK_CLIENT_ID_DEV }}" >> .env
+          echo "FACEBOOK_CLIENT_SECRET=${{ secrets.FACEBOOK_CLIENT_SECRET_DEV }}" >> .env
+          echo "FACEBOOK_REDIRECT_URI=${{ secrets.FACEBOOK_CLIENT_SECRET_DEV }}" >> .env
           echo "LINKEDIN_CLIENT_ID=${{ secrets.LINKEDIN_CLIENT_ID_DEV }}" >> .env
           echo "LINKEDIN_CLIENT_SECRET=${{ secrets.LINKEDIN_CLIENT_SECRET_DEV }}" >> .env
+          echo "LINKEDIN_REDIRECT_URI=${{ secrets.LINKEDIN_REDIRECT_URI_DEV }}" >> .env
 
       - name: Run Trivy vulnerability scanner in repo mode
         uses: aquasecurity/trivy-action@master
