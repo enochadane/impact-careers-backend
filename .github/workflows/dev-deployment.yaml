@@ -45,7 +45,7 @@ jobs:
           echo "GOOGLE_REDIRECT_URI=${{ secrets.GOOGLE_REDIRECT_URI_DEV }}" >> .env
           echo "FACEBOOK_CLIENT_ID=${{ secrets.FACEBOOK_CLIENT_ID_DEV }}" >> .env
           echo "FACEBOOK_CLIENT_SECRET=${{ secrets.FACEBOOK_CLIENT_SECRET_DEV }}" >> .env
-          echo "FACEBOOK_REDIRECT_URI=${{ secrets.FACEBOOK_CLIENT_SECRET_DEV }}" >> .env
+          echo "FACEBOOK_REDIRECT_URI=${{ secrets.FACEBOOK_REDIRECT_URI_DEV }}" >> .env
           echo "LINKEDIN_CLIENT_ID=${{ secrets.LINKEDIN_CLIENT_ID_DEV }}" >> .env
           echo "LINKEDIN_CLIENT_SECRET=${{ secrets.LINKEDIN_CLIENT_SECRET_DEV }}" >> .env
           echo "LINKEDIN_REDIRECT_URI=${{ secrets.LINKEDIN_REDIRECT_URI_DEV }}" >> .env
