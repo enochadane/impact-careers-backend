@@ -77,7 +77,7 @@ export const signUp = async (req: Request, res: Response) => {
     const tenMinutesLater = new Date(now.getTime() + 10 * 60 * 1000);
 
     await saveOTPToDatabase(email, otp, tenMinutesLater);
-    await sendOTPByEmail(email, otp);
+    await sendOTPByEmail(email, newUser.firstName, otp);
 
     res
       .status(201)
@@ -100,13 +100,25 @@ export const signIn = async (req: Request, res: Response) => {
       return res.status(422).json({ error: error.details[0].message });
     }
 
+    const user = await prisma.user.findUnique({
+      where: {
+        email,
+      },
+    });
+
+    if (!user) {
+      return res.status(400).json({
+        message: 'User not found',
+      });
+    }
+
     const otp = generateOTP();
 
     const now = new Date();
     const tenMinutesLater = new Date(now.getTime() + 10 * 60 * 1000);
 
     await saveOTPToDatabase(email, otp, tenMinutesLater);
-    await sendOTPByEmail(email, otp);
+    await sendOTPByEmail(email, user.firstName, otp);
 
     res.status(200).json({ message: 'OTP sent to email successfully' });
   } catch (error) {

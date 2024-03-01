@@ -3,6 +3,7 @@ import { signInUpEmailTemplate } from './emailTemplate';
 
 export const sendOTPByEmail = async (
   email: string,
+  firstName: string,
   otp: string,
 ): Promise<void> => {
   const transporter = nodemailer.createTransport({
@@ -23,7 +24,7 @@ export const sendOTPByEmail = async (
     },
     to: email,
     subject: 'Your OTP from Impact Careers',
-    html: signInUpEmailTemplate(otp, email),
+    html: signInUpEmailTemplate(otp, firstName),
   };
 
   try {
