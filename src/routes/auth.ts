@@ -4,6 +4,7 @@ import {
   signUp,
   verifySignUpOTP,
   verifySignInOTP,
+  refreshToken,
 } from '../controllers/auth';
 import {
   initiateGoogleLogin,
@@ -21,6 +22,7 @@ router.route('/signin').post(signIn);
 
 router.route('/signup/verify-otp').post(verifySignUpOTP);
 router.route('/signin/verify-otp').post(verifySignInOTP);
+router.route('/token/refresh').patch(refreshToken);
 
 router.route('/google').post(initiateGoogleLogin);
 router.route('/google/callback').get(continueWithGoogle);
