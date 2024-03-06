@@ -67,6 +67,17 @@ export const createCertification = async (req: Request, res: Response) => {
       },
     });
 
+    if (certification) {
+      await prisma.survey.update({
+        where: {
+          id: survey.id,
+        },
+        data: {
+          completionStatus: 'CERTIFICATION',
+        },
+      });
+    }
+
     res
       .status(201)
       .json({ message: 'Certification created successfully', certification });

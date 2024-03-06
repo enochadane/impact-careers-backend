@@ -74,6 +74,17 @@ export const createWorkHistory = async (req: Request, res: Response) => {
       },
     });
 
+    if (workHistory) {
+      await prisma.survey.update({
+        where: {
+          id: survey.id,
+        },
+        data: {
+          completionStatus: 'WORK_HISTORY',
+        },
+      });
+    }
+
     res
       .status(201)
       .json({ message: 'Work History created successfully', workHistory });

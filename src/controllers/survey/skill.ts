@@ -38,7 +38,7 @@ export const addSkillsToSurvey = async (req: Request, res: Response) => {
       return res.status(400).json({ message: 'Some skills not found' });
     }
 
-    await prisma.survey.update({
+    const surveySkills = await prisma.survey.update({
       where: { id: survey.id },
       data: {
         skills: {
@@ -46,6 +46,17 @@ export const addSkillsToSurvey = async (req: Request, res: Response) => {
         },
       },
     });
+
+    if (surveySkills) {
+      await prisma.survey.update({
+        where: {
+          id: survey.id,
+        },
+        data: {
+          completionStatus: 'SKILL',
+        },
+      });
+    }
 
     res.status(200).json({ message: 'Skills added successfully' });
   } catch (error) {

@@ -49,6 +49,17 @@ export const createGeneralInfo = async (req: Request, res: Response) => {
       },
     });
 
+    if (generalInfo) {
+      await prisma.survey.update({
+        where: {
+          id: survey.id,
+        },
+        data: {
+          completionStatus: 'GENERAL_INFO',
+        },
+      });
+    }
+
     res
       .status(201)
       .json({ message: 'General Info created successfully', generalInfo });
