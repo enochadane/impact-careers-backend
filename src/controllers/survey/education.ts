@@ -54,6 +54,17 @@ export const createEducation = async (req: Request, res: Response) => {
       },
     });
 
+    if (newEducation) {
+      await prisma.survey.update({
+        where: {
+          id: survey.id,
+        },
+        data: {
+          completionStatus: 'EDUCATION',
+        },
+      });
+    }
+
     res.status(201).json({
       message: 'Education created successfully',
       education: newEducation,
