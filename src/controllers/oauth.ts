@@ -4,7 +4,7 @@ import dotenv from 'dotenv';
 import { OAuth2Client } from 'google-auth-library';
 import axios from 'axios';
 
-import { generateJWTToken } from '../utils/auth';
+import { getAccessToken, getRefreshToken } from '../services/auth-token';
 
 dotenv.config({
   path: process.env.NODE_ENV === 'production' ? '.env' : '.env.local',
@@ -32,7 +32,7 @@ export const initiateGoogleLogin = async (req: Request, res: Response) => {
 
   const authorizeUrl = client.generateAuthUrl({
     access_type: 'offline',
-    scope: 'https://www.googleapis.com/auth/userinfo.profile openid',
+    scope: 'https://www.googleapis.com/auth/userinfo.profile openid email',
     prompt: 'consent',
   });
 
@@ -41,10 +41,9 @@ export const initiateGoogleLogin = async (req: Request, res: Response) => {
 
 const getGoogleUserData = async (access_token) => {
   const res = await fetch(
-    `https://www.googleapis.com/oauth2/v3/userinfo?access_token${access_token}`,
+    `https://www.googleapis.com/oauth2/v3/userinfo?access_token=${access_token}`,
   );
   const data = await res.json();
-  console.log('data', data);
   return data;
 };
 
@@ -60,14 +59,7 @@ export const continueWithGoogle = async (req: Request, res: Response) => {
     await client.setCredentials(tokenSet.tokens);
 
     const googleUser = client.credentials;
-    console.log('credentials', googleUser);
     const userInfo = await getGoogleUserData(googleUser.access_token);
-
-    console.log(userInfo, 'google user info');
-
-    if (userInfo.aud !== process.env.GOOGLE_CLIENT_ID) {
-      throw new Error('Invalid audience in token');
-    }
 
     const email = userInfo.email;
     const firstName = userInfo.given_name;
@@ -76,8 +68,13 @@ export const continueWithGoogle = async (req: Request, res: Response) => {
     let user = await prisma.user.findUnique({ where: { email } });
 
     if (user) {
-      const accessToken = generateJWTToken(user.email);
-      res.status(200).json({ accessToken });
+      const accessToken = await getAccessToken({ email: user.email });
+      const refreshToken = await getRefreshToken({ email: user.email });
+      res.status(200).json({
+        message: 'User successfully signed in with google',
+        accessToken,
+        refreshToken,
+      });
     } else {
       user = await prisma.user.create({
         data: {
@@ -88,8 +85,13 @@ export const continueWithGoogle = async (req: Request, res: Response) => {
         },
       });
 
-      const accessToken = generateJWTToken(user.email);
-      res.status(201).json({ accessToken });
+      const accessToken = await getAccessToken({ email: user.email });
+      const refreshToken = await getRefreshToken({ email: user.email });
+      res.status(201).json({
+        message: 'User successfully registered with google',
+        accessToken,
+        refreshToken,
+      });
     }
   } catch (error) {
     console.error('Error with signing in with Google', error);
@@ -98,7 +100,7 @@ export const continueWithGoogle = async (req: Request, res: Response) => {
 };
 
 export const initiateLinkedinLogin = async (req: Request, res: Response) => {
-  const url = `https://www.linkedin.com/oauth/v2/authorization?response_type=code&state=987654321&scope=r_liteprofile&client_id=${LINKEDIN_CLIENT_ID}&redirect_uri=${LINKEDIN_REDIRECT_URI}`;
+  const url = `https://www.linkedin.com/oauth/v2/authorization?response_type=code&state=987654321&scope=profile email openid&client_id=${LINKEDIN_CLIENT_ID}&redirect_uri=${LINKEDIN_REDIRECT_URI}`;
   res.status(200).json({ url });
 };
 
@@ -115,45 +117,56 @@ export const continueWithLinkedIn = async (req: Request, res: Response) => {
         client_secret: LINKEDIN_CLIENT_SECRET,
         redirect_uri: LINKEDIN_REDIRECT_URI,
       },
+      {
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+      },
     );
-
-    console.log(tokenResponse, 'token response');
 
     const accessToken = tokenResponse.data.access_token;
 
-    const userInfoResponse = await axios.get('https://api.linkedin.com/v2/me', {
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
+    const userInfoResponse = await fetch(
+      'https://api.linkedin.com/v2/userinfo',
+      {
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+        },
       },
-    });
+    );
 
-    const linkedinUserData = userInfoResponse.data;
-    if (!linkedinUserData) {
-      return res.status(401).json({ message: 'Invalid Linkedin access token' });
-    }
+    const userInfo = await userInfoResponse.json();
 
     let user = await prisma.user.findUnique({
-      where: { email: linkedinUserData.email },
+      where: { email: userInfo.email },
     });
 
     if (user) {
-      const accessToken = generateJWTToken(user.email);
-      res.status(200).json({ accessToken });
+      const accessToken = await getAccessToken({ email: user.email });
+      const refreshToken = await getRefreshToken({ email: user.email });
+      res.status(200).json({
+        message: 'User successfully signed in with linkedin',
+        accessToken,
+        refreshToken,
+      });
     } else {
       user = await prisma.user.create({
         data: {
-          email: linkedinUserData.email,
-          firstName: linkedinUserData.firstName,
-          lastName: linkedinUserData.lastName,
+          email: userInfo.email,
+          firstName: userInfo.given_name,
+          lastName: userInfo.family_name,
           verified: true,
         },
       });
 
-      const accessToken = generateJWTToken(user.email);
-      res.status(201).json({ accessToken });
+      const accessToken = await getAccessToken({ email: user.email });
+      const refreshToken = await getRefreshToken({ email: user.email });
+      res.status(201).json({
+        message: 'User successfully registered with linkedin',
+        accessToken,
+        refreshToken,
+      });
     }
-
-    res.send('Successfully logged in with LinkedIn!');
   } catch (error) {
     console.error(error);
     res.status(500).send('Error logging in with LinkedIn');
@@ -188,7 +201,7 @@ export const continueWithFacebook = async (req: Request, res: Response) => {
     });
 
     if (user) {
-      const accessToken = generateJWTToken(user.email);
+      const accessToken = await getAccessToken({ email: user.email });
       res.status(200).json({ accessToken });
     } else {
       user = await prisma.user.create({
@@ -200,7 +213,7 @@ export const continueWithFacebook = async (req: Request, res: Response) => {
         },
       });
 
-      const accessToken = generateJWTToken(user.email);
+      const accessToken = await getAccessToken({ email: user.email });
       res.status(201).json({ accessToken });
     }
   } catch (error) {

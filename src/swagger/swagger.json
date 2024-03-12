@@ -198,6 +198,168 @@
         }
       }
     },
+    "/auth/token/refresh": {
+      "patch": {
+        "tags": ["Authorization"],
+        "summary": "Refreshs token",
+        "description": "Receives refresh token and returns a valid access token",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "refreshToken": {
+                    "type": "string",
+                    "description": "Valid refresh token"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/google": {
+      "post": {
+        "tags": ["Social Authentication"],
+        "summary": "Initiate Google Login",
+        "description": "Initiates the Google login process",
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/auth/google/callback": {
+      "get": {
+        "tags": ["Social Authentication"],
+        "summary": "Continue with Google",
+        "description": "Continues the login process with Google after callback",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "query",
+            "description": "Authorization code received from Google",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authorization code not provided"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      }
+    },
+    "/auth/linkedin": {
+      "get": {
+        "tags": ["Social Authentication"],
+        "summary": "Initiate LinkedIn Login",
+        "description": "Initiates the LinkedIn login process",
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/auth/linkedin/callback": {
+      "get": {
+        "tags": ["Social Authentication"],
+        "summary": "Continue with LinkedIn",
+        "description": "Continues the login process with LinkedIn after callback",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "query",
+            "description": "Authorization code received from LinkedIn",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      }
+    },
+    "/auth/facebook": {
+      "get": {
+        "tags": ["Social Authentication"],
+        "summary": "Initiate Facebook Login",
+        "description": "Initiates the Facebook login process",
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+    "/auth/facebook/callback": {
+      "get": {
+        "tags": ["Social Authentication"],
+        "summary": "Continue with Facebook",
+        "description": "Continues the login process with Facebook after callback",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "query",
+            "description": "Authorization code received from Facebook",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Invalid Facebook access token"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      }
+    },
     "/user": {
       "get": {
         "tags": ["User"],

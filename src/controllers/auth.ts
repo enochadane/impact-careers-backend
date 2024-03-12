@@ -3,6 +3,7 @@ import { PrismaClient } from '@prisma/client';
 import dotenv from 'dotenv';
 
 import {
+  refreshTokenSchema,
   signInSchema,
   signupSchema,
   verifyOTPSchema,
@@ -14,7 +15,12 @@ import {
   verifyOTPByEmail,
 } from '../utils/auth';
 import { sendOTPByEmail } from '../utils/sendMail';
-import { getAccessToken, getRefreshToken } from '../services/auth-token';
+import {
+  getAccessToken,
+  getRefreshToken,
+  validateRefreshToken,
+} from '../services/auth-token';
+import { isNil } from 'lodash';
 
 dotenv.config({
   path: process.env.NODE_ENV === 'production' ? '.env' : '.env.local',
@@ -77,7 +83,7 @@ export const signUp = async (req: Request, res: Response) => {
     const tenMinutesLater = new Date(now.getTime() + 10 * 60 * 1000);
 
     await saveOTPToDatabase(email, otp, tenMinutesLater);
-    await sendOTPByEmail(email, otp);
+    await sendOTPByEmail(email, newUser.firstName, otp);
 
     res
       .status(201)
@@ -100,13 +106,25 @@ export const signIn = async (req: Request, res: Response) => {
       return res.status(422).json({ error: error.details[0].message });
     }
 
+    const user = await prisma.user.findUnique({
+      where: {
+        email,
+      },
+    });
+
+    if (!user) {
+      return res.status(400).json({
+        message: 'User not found',
+      });
+    }
+
     const otp = generateOTP();
 
     const now = new Date();
     const tenMinutesLater = new Date(now.getTime() + 10 * 60 * 1000);
 
     await saveOTPToDatabase(email, otp, tenMinutesLater);
-    await sendOTPByEmail(email, otp);
+    await sendOTPByEmail(email, user.firstName, otp);
 
     res.status(200).json({ message: 'OTP sent to email successfully' });
   } catch (error) {
@@ -178,6 +196,36 @@ export const verifySignInOTP = async (req: Request, res: Response) => {
     }
   } catch (error) {
     console.error('Error in verifyOTP controller:', error);
+    res.status(500).json({ message: 'Internal server error' });
+  }
+};
+
+export const refreshToken = async (req: Request, res: Response) => {
+  try {
+    const { error } = refreshTokenSchema.validate(req.body);
+    if (error) {
+      return res.status(422).json({ error: error.details[0].message });
+    }
+
+    const refreshToken = req.body.refreshToken;
+    const userEmail = await validateRefreshToken(refreshToken);
+
+    if (isNil(userEmail)) {
+      return res.status(400).json({
+        message: 'Refresh token is invalid or expired, Please signin again!',
+      });
+    }
+
+    const payload = {
+      email: userEmail,
+    };
+    const accessToken = await getAccessToken(payload);
+
+    res
+      .status(200)
+      .json({ message: 'Token refreshed successfully', accessToken });
+  } catch (error) {
+    console.error('Error in refreshToken controller:', error);
     res.status(500).json({ message: 'Internal server error' });
   }
 };

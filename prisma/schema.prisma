@@ -147,5 +147,10 @@ enum RoleName {
 
 enum SectionCompletionStatus {
   PENDING
+  GENERAL_INFO
+  SKILL
+  WORK_HISTORY
+  CERTIFICATION
+  EDUCATION
   COMPLETED
 }

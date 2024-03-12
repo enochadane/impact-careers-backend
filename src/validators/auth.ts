@@ -17,3 +17,7 @@ export const verifyOTPSchema = Joi.object({
   email: Joi.string().email().required(),
   otp: Joi.string().required(),
 });
+
+export const refreshTokenSchema = Joi.object({
+  refreshToken: Joi.string().required(),
+});
