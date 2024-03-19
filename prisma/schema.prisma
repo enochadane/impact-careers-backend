@@ -140,6 +140,19 @@ model IdealJob {
   updatedAt               DateTime @updatedAt
 }
 
+model Job {
+  id          String   @id @default(uuid())
+  title       String
+  description String
+  companyName String
+  time        String
+  salary      String
+  location    String
+  url         String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
 enum RoleName {
   EMPLOYEE
   EMPLOYER

@@ -3,9 +3,9 @@ import { PrismaClient } from '@prisma/client';
 
 import {
   updateWorkHistorySchema,
-  uuidSchema,
   workHistorySchema,
 } from '../../validators/survey';
+import { uuidSchema } from '../../validators';
 
 const prisma = new PrismaClient();
 

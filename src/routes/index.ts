@@ -3,6 +3,7 @@ import roleRouter from './role';
 import userRouter from './user';
 import surveyRouter from './survey';
 import skillRouter from './skill';
+import jobRouter from './job';
 
 export default {
   authRouter,
@@ -10,4 +11,5 @@ export default {
   userRouter,
   skillRouter,
   surveyRouter,
+  jobRouter,
 };
