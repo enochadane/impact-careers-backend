@@ -1,7 +1,8 @@
 import { Request, Response } from 'express';
 import { PrismaClient } from '@prisma/client';
 
-import { skillSchema, uuidSchema } from '../validators/survey';
+import { skillSchema } from '../validators/survey';
+import { uuidSchema } from '../validators';
 
 const prisma = new PrismaClient();
 

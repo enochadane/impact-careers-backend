@@ -12,10 +12,6 @@ export const skillSchema = Joi.object({
   name: Joi.string().required(),
 });
 
-export const uuidSchema = Joi.object({
-  id: Joi.string().uuid().required(),
-});
-
 export const skillSurveySchema = Joi.object({
   skillIds: Joi.array().items(Joi.string().uuid().required()).required(),
 });

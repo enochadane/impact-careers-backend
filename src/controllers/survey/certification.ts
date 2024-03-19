@@ -3,8 +3,8 @@ import { PrismaClient } from '@prisma/client';
 import {
   certificationSchema,
   updateCertificationSchema,
-  uuidSchema,
 } from '../../validators/survey';
+import { uuidSchema } from '../../validators';
 
 const prisma = new PrismaClient();
 
