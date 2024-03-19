@@ -2,11 +2,11 @@
   "compilerOptions": {
     "module": "commonjs",
     "esModuleInterop": true,
-    "target": "ES5",
+    "target": "es2022",
     "moduleResolution": "Node",
     "resolveJsonModule": true,
     "sourceMap": true,
     "outDir": "dist",
   },
-  "lib": ["es2015"],
+  "lib": ["es2022"],
 }

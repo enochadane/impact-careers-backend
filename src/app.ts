@@ -9,8 +9,8 @@ import { getSwaggerDoc } from './utils/swaggerConfig';
 const PORT = 3000;
 const app = express();
 
-app.use(express.urlencoded({ extended: true }));
-app.use(express.json());
+app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+app.use(express.json({ limit: '10mb' }));
 
 app.use(helmet());
 app.use(cors());
@@ -42,6 +42,7 @@ app.use('/api/roles', routes.roleRouter);
 app.use('/api/user', routes.userRouter);
 app.use('/api/skills', routes.skillRouter);
 app.use('/api/survey', routes.surveyRouter);
+app.use('/api/jobs', routes.jobRouter);
 
 app.get('/api/health', (req, res) => {
   res.status(200).json({ status: 'OK' });
