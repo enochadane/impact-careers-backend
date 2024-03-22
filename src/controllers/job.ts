@@ -17,12 +17,12 @@ export const postScrapedJobs = async (req: Request, res: Response) => {
     for (const job of jobs) {
       const createdJob = await prisma.job.create({
         data: {
-          title: job.title,
-          description: job.description,
-          companyName: job.company,
-          time: job.time,
+          title: job.title || '',
+          description: job.description || '',
+          companyName: job.company || '',
+          time: job.time || ,
           salary: job.salary || '',
-          location: job.location,
+          location: job.location || '',
           url: job.applyLink || job.link,
         },
       });
