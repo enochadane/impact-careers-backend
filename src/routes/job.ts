@@ -1,10 +1,19 @@
 import { Router } from 'express';
-import { getAllJobs, getJobById, postScrapedJobs } from '../controllers/job';
+import {
+  createJob,
+  deleteJob,
+  getAllJobs,
+  getJobById,
+  postScrapedJobs,
+  updateJob,
+} from '../controllers/job';
 
 const router = Router();
 
 router.route('/scraped-jobs').post(postScrapedJobs);
-router.route('/').get(getAllJobs);
-router.route('/:id').get(getJobById);
+
+router.route('/').post(createJob).get(getAllJobs);
+
+router.route('/:id').get(getJobById).patch(updateJob).delete(deleteJob);
 
 export default router;

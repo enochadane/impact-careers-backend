@@ -34,10 +34,40 @@ export const postScrapedJobs = async (req: Request, res: Response) => {
   }
 };
 
+export const createJob = async (req: Request, res: Response) => {
+  try {
+    const { title, description, companyName, salary, location } = req.body;
+
+    const job = await prisma.job.create({
+      data: {
+        title,
+        description,
+        companyName,
+        salary,
+        location,
+      },
+    });
+
+    res.status(201).json({ message: 'Job created successfully', job });
+  } catch (error) {
+    console.error('Error creating job:', error);
+    res.status(500).json({ message: 'Internal server error' });
+  }
+};
+
 export const getAllJobs = async (req: Request, res: Response) => {
   try {
-    const jobs = await prisma.job.findMany({});
-    res.status(200).json(jobs);
+    const page = parseInt(req.query.page as string) || 1;
+    const pageSize = parseInt(req.query.pageSize as string) || 10;
+    const skip = (page - 1) * pageSize;
+
+    const jobs = await prisma.job.findMany({
+      take: pageSize,
+      skip,
+    });
+    const totalCount = await prisma.job.count();
+
+    res.status(200).json({ totalCount, jobs });
   } catch (error) {
     console.log('Error occured while fetching jobs: ', error);
     res.status(500).json({ message: 'Internal server error' });
@@ -62,9 +92,73 @@ export const getJobById = async (req: Request, res: Response) => {
     if (!job) {
       return res.status(404).json({ message: 'Job not found' });
     }
-    res.status(200).json(job);
+    res.status(200).json({ job });
   } catch (error) {
     console.log('Error occurred while fetching job details: ', error);
+    res.status(500).json({ message: 'Internal server error' });
+  }
+};
+
+export const updateJob = async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+    const { title, description, companyName, salary, location } = req.body;
+
+    const existingJob = await prisma.job.findUnique({
+      where: {
+        id,
+      },
+    });
+
+    if (!existingJob) {
+      return res.status(404).json({ message: 'Job not found' });
+    }
+
+    const updatedJob = await prisma.job.update({
+      where: {
+        id,
+      },
+      data: {
+        title,
+        description,
+        companyName,
+        salary,
+        location,
+      },
+    });
+
+    res
+      .status(200)
+      .json({ message: 'Job updated successfully', job: updatedJob });
+  } catch (error) {
+    console.error('Error updating job:', error);
+    res.status(500).json({ message: 'Internal server error' });
+  }
+};
+
+export const deleteJob = async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+
+    const existingJob = await prisma.job.findUnique({
+      where: {
+        id,
+      },
+    });
+
+    if (!existingJob) {
+      return res.status(404).json({ message: 'Job not found' });
+    }
+
+    await prisma.job.delete({
+      where: {
+        id,
+      },
+    });
+
+    res.status(200).json({ message: 'Job deleted successfully' });
+  } catch (error) {
+    console.error('Error deleting job:', error);
     res.status(500).json({ message: 'Internal server error' });
   }
 };

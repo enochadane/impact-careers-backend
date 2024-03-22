@@ -1609,16 +1609,78 @@
       }
     },
     "/jobs": {
+      "post": {
+        "tags": ["Jobs"],
+        "summary": "Create a new job",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JobInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Job created successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Job"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/internal-server-error"
+          }
+        }
+      },
       "get": {
         "tags": ["Jobs"],
         "summary": "Get all jobs",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Page number for pagination (default: 1)",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "description": "Number of items per page (default: 10)",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 10
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Jobs retrieved successfully",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/OkResponse"
+                  "type": "object",
+                  "properties": {
+                    "jobs": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Job"
+                      }
+                    },
+                    "totalCount": {
+                      "type": "integer"
+                    }
+                  }
                 }
               }
             }
@@ -1648,10 +1710,84 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/OkResponse"
+                  "type": "object",
+                  "properties": {
+                    "job": {
+                      "$ref": "#/components/schemas/Job"
+                    }
+                  }
                 }
               }
             }
+          },
+          "500": {
+            "$ref": "#/components/responses/internal-server-error"
+          }
+        }
+      },
+      "patch": {
+        "tags": ["Jobs"],
+        "summary": "Update an existing job",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "ID of the job to update",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JobInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Job updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Job"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Job not found"
+          },
+          "500": {
+            "$ref": "#/components/responses/internal-server-error"
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Jobs"],
+        "summary": "Delete a job by ID",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "ID of the job to delete",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Job deleted successfully"
+          },
+          "404": {
+            "description": "Job not found"
           },
           "500": {
             "$ref": "#/components/responses/internal-server-error"
@@ -2021,6 +2157,89 @@
             "type": "string"
           }
         }
+      },
+      "Job": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "The title of the job"
+          },
+          "description": {
+            "type": "string",
+            "description": "The description of the job"
+          },
+          "companyName": {
+            "type": "string",
+            "description": "The name of the company offering the job"
+          },
+          "time": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The timestamp when the job was posted"
+          },
+          "salary": {
+            "type": "string",
+            "description": "The salary offered for the job"
+          },
+          "location": {
+            "type": "string",
+            "description": "The location of the job"
+          },
+          "url": {
+            "type": "string",
+            "description": "The URL link to the job posting"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The timestamp when the job was created"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The timestamp when the job was last updated"
+          }
+        },
+        "required": [
+          "title",
+          "description",
+          "companyName",
+          "salary",
+          "location"
+        ]
+      },
+      "JobInput": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "The title of the job"
+          },
+          "description": {
+            "type": "string",
+            "description": "The description of the job"
+          },
+          "companyName": {
+            "type": "string",
+            "description": "The name of the company offering the job"
+          },
+          "salary": {
+            "type": "string",
+            "description": "The salary offered for the job"
+          },
+          "location": {
+            "type": "string",
+            "description": "The location of the job"
+          }
+        },
+        "required": [
+          "title",
+          "description",
+          "companyName",
+          "salary",
+          "location"
+        ]
       }
     }
   }
