@@ -1,6 +1,11 @@
 import { Request, Response } from 'express';
 import { PrismaClient } from '@prisma/client';
 import { uuidSchema } from '../validators';
+import {
+  createJobSchema,
+  getAllJobsSchema,
+  updateJobSchema,
+} from '../validators/job';
 
 const prisma = new PrismaClient();
 
@@ -38,6 +43,11 @@ export const createJob = async (req: Request, res: Response) => {
   try {
     const { title, description, companyName, salary, location } = req.body;
 
+    const { error } = createJobSchema.validate(req.body);
+    if (error) {
+      return res.status(422).json({ error: error.details[0].message });
+    }
+
     const job = await prisma.job.create({
       data: {
         title,
@@ -60,6 +70,11 @@ export const getAllJobs = async (req: Request, res: Response) => {
     const page = parseInt(req.query.page as string) || 1;
     const pageSize = parseInt(req.query.pageSize as string) || 10;
     const skip = (page - 1) * pageSize;
+
+    const { error } = getAllJobsSchema.validate(req.query);
+    if (error) {
+      return res.status(422).json({ error: error.details[0].message });
+    }
 
     const jobs = await prisma.job.findMany({
       take: pageSize,
@@ -104,6 +119,16 @@ export const updateJob = async (req: Request, res: Response) => {
     const { id } = req.params;
     const { title, description, companyName, salary, location } = req.body;
 
+    const { error: idError } = uuidSchema.validate(req.params);
+    if (idError) {
+      return res.status(422).json({ error: idError.details[0].message });
+    }
+
+    const { error } = updateJobSchema.validate(req.body);
+    if (error) {
+      return res.status(422).json({ error: error.details[0].message });
+    }
+
     const existingJob = await prisma.job.findUnique({
       where: {
         id,
@@ -139,6 +164,11 @@ export const updateJob = async (req: Request, res: Response) => {
 export const deleteJob = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
+
+    const { error } = uuidSchema.validate(req.params);
+    if (error) {
+      return res.status(422).json({ error: error.details[0].message });
+    }
 
     const existingJob = await prisma.job.findUnique({
       where: {
