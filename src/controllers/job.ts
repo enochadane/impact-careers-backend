@@ -20,7 +20,7 @@ export const postScrapedJobs = async (req: Request, res: Response) => {
           title: job.title || '',
           description: job.description || '',
           companyName: job.company || '',
-          time: job.time || ,
+          time: job.time || '',
           salary: job.salary || '',
           location: job.location || '',
           url: job.applyLink || job.link,
