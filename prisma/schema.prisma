@@ -11,15 +11,16 @@ datasource db {
 }
 
 model User {
-  id        String   @id @default(uuid())
+  id        String     @id @default(uuid())
   firstName String
   lastName  String
-  email     String   @unique
+  email     String     @unique
   roles     Role[]
-  verified  Boolean  @default(false)
+  verified  Boolean    @default(false)
   survey    Survey?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  SavedJob  SavedJob[]
 }
 
 model Role {
@@ -141,7 +142,7 @@ model IdealJob {
 }
 
 model Job {
-  id          String   @id @default(uuid())
+  id          String     @id @default(uuid())
   title       String
   description String
   companyName String
@@ -149,8 +150,19 @@ model Job {
   salary      String
   location    String
   url         String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  SavedJob    SavedJob[]
+}
+
+model SavedJob {
+  id        String   @id @default(uuid())
+  user      User     @relation(fields: [userId], references: [id])
+  userId    String
+  job       Job      @relation(fields: [jobId], references: [id])
+  jobId     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 enum RoleName {

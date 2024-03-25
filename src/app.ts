@@ -39,7 +39,7 @@ const options = {
 
 app.use('/api/auth', routes.authRouter);
 app.use('/api/roles', routes.roleRouter);
-app.use('/api/user', routes.userRouter);
+app.use('/api/users', routes.userRouter);
 app.use('/api/skills', routes.skillRouter);
 app.use('/api/survey', routes.surveyRouter);
 app.use('/api/jobs', routes.jobRouter);
