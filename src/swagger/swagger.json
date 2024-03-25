@@ -360,9 +360,9 @@
         }
       }
     },
-    "/user": {
+    "/users/me": {
       "get": {
-        "tags": ["User"],
+        "tags": ["Users"],
         "summary": "Get User Details",
         "description": "Retrieve user details for authenticated users",
         "security": [
@@ -1788,6 +1788,110 @@
           },
           "404": {
             "description": "Job not found"
+          },
+          "500": {
+            "$ref": "#/components/responses/internal-server-error"
+          }
+        }
+      }
+    },
+    "/users/saved-jobs/{jobId}": {
+      "post": {
+        "tags": ["Saved Jobs"],
+        "summary": "Save a job for a user",
+        "security": [
+          {
+            "bearerAuthorization": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "jobId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Job ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Job saved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      }
+    },
+    "/users/saved-jobs": {
+      "get": {
+        "tags": ["Saved Jobs"],
+        "summary": "Retrieve saved jobs for a user",
+        "security": [
+          {
+            "bearerAuthorization": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Saved jobs retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      }
+    },
+    "/users/saved-jobs/{id}": {
+      "delete": {
+        "tags": ["Saved Jobs"],
+        "summary": "Delete a saved job for a user",
+        "security": [
+          {
+            "bearerAuthorization": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "ID of the saved job",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Job deleted successfully"
+          },
+          "400": {
+            "description": "Bad request - invalid input parameters"
           },
           "500": {
             "$ref": "#/components/responses/internal-server-error"
