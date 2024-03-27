@@ -76,6 +76,7 @@ model Skill {
   idealJobs IdealJob[]
   createdAt DateTime   @default(now())
   updatedAt DateTime   @updatedAt
+  job       Job[]
 }
 
 model WorkHistory {
@@ -142,17 +143,27 @@ model IdealJob {
 }
 
 model Job {
-  id          String     @id @default(uuid())
-  title       String
-  description String
-  companyName String
-  time        DateTime?
-  salary      String
-  location    String
-  url         String?
-  createdAt   DateTime   @default(now())
-  updatedAt   DateTime   @updatedAt
-  SavedJob    SavedJob[]
+  id               String         @id @default(uuid())
+  title            String
+  companyName      String
+  industry         String?
+  country          String?
+  region           String?
+  city             String?
+  description      String
+  requirements     String?
+  employmentType   EmploymentType[]
+  locationType     LocationType[]
+  compensation     Compensation[]
+  skills           Skill[]
+  responsibilities String[]
+  time             DateTime?
+  salary           String?
+  location         String?
+  url              String?
+  savedJobs        SavedJob[]
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
 }
 
 model SavedJob {
@@ -178,4 +189,23 @@ enum SectionCompletionStatus {
   CERTIFICATION
   EDUCATION
   COMPLETED
+}
+
+enum EmploymentType {
+  FULL_TIME
+  PART_TIME
+  HOURLY_JOB
+  FLEXIBLE_SCHEDULE
+}
+
+enum LocationType {
+  ON_SITE
+  REMOTE
+  HYBRID
+  RELOCATION
+}
+
+enum Compensation {
+  WEEKLY
+  MONTHLY
 }
