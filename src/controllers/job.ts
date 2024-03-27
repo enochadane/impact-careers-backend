@@ -41,7 +41,21 @@ export const postScrapedJobs = async (req: Request, res: Response) => {
 
 export const createJob = async (req: Request, res: Response) => {
   try {
-    const { title, description, companyName, salary, location } = req.body;
+    const {
+      title,
+      companyName,
+      industry,
+      country,
+      region,
+      city,
+      description,
+      requirements,
+      employmentType,
+      locationType,
+      compensation,
+      skillIds,
+      responsibilities,
+    } = req.body;
 
     const { error } = createJobSchema.validate(req.body);
     if (error) {
@@ -51,10 +65,18 @@ export const createJob = async (req: Request, res: Response) => {
     const job = await prisma.job.create({
       data: {
         title,
-        description,
         companyName,
-        salary,
-        location,
+        industry,
+        country,
+        region,
+        city,
+        description,
+        requirements,
+        employmentType,
+        locationType,
+        compensation,
+        skills: { connect: skillIds?.map((id: string) => ({ id })) },
+        responsibilities,
       },
     });
 
@@ -117,7 +139,21 @@ export const getJobById = async (req: Request, res: Response) => {
 export const updateJob = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
-    const { title, description, companyName, salary, location } = req.body;
+    const {
+      title,
+      companyName,
+      industry,
+      country,
+      region,
+      city,
+      description,
+      requirements,
+      employmentType,
+      locationType,
+      compensation,
+      skillIds,
+      responsibilities,
+    } = req.body;
 
     const { error: idError } = uuidSchema.validate(req.params);
     if (idError) {
@@ -145,10 +181,18 @@ export const updateJob = async (req: Request, res: Response) => {
       },
       data: {
         title,
-        description,
         companyName,
-        salary,
-        location,
+        industry,
+        country,
+        region,
+        city,
+        description,
+        requirements,
+        employmentType,
+        locationType,
+        compensation,
+        skills: { connect: skillIds?.map((id: string) => ({ id })) },
+        responsibilities,
       },
     });
 

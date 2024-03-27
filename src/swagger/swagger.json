@@ -2269,13 +2269,76 @@
             "type": "string",
             "description": "The title of the job"
           },
+          "companyName": {
+            "type": "string",
+            "description": "The name of the company offering the job"
+          },
+          "industry": {
+            "type": "string",
+            "description": "The industry of the job"
+          },
+          "country": {
+            "type": "string",
+            "description": "The country of the job"
+          },
+          "region": {
+            "type": "string",
+            "description": "The region of the job"
+          },
+          "city": {
+            "type": "string",
+            "description": "The city of the job"
+          },
           "description": {
             "type": "string",
             "description": "The description of the job"
           },
-          "companyName": {
+          "requirements": {
             "type": "string",
-            "description": "The name of the company offering the job"
+            "description": "The requirements of the job"
+          },
+          "employmentType": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "FULL_TIME",
+                "PART_TIME",
+                "HOURLY_JOB",
+                "FLEXIBLE_SCHEDULE"
+              ]
+            },
+            "description": "The employment types for the job"
+          },
+          "locationType": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["ON_SITE", "REMOTE", "HYBRID", "RELOCATION"]
+            },
+            "description": "The location types for the job"
+          },
+          "compensation": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["WEEKLY", "MONTHLY"]
+            },
+            "description": "The compensation types for the job"
+          },
+          "skillIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The IDs of the skills required for the job"
+          },
+          "responsibilities": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The responsibilities of the job"
           },
           "time": {
             "type": "string",
@@ -2305,13 +2368,7 @@
             "description": "The timestamp when the job was last updated"
           }
         },
-        "required": [
-          "title",
-          "description",
-          "companyName",
-          "salary",
-          "location"
-        ]
+        "required": ["title", "companyName", "industry"]
       },
       "JobInput": {
         "type": "object",
@@ -2320,29 +2377,92 @@
             "type": "string",
             "description": "The title of the job"
           },
-          "description": {
-            "type": "string",
-            "description": "The description of the job"
-          },
           "companyName": {
             "type": "string",
             "description": "The name of the company offering the job"
           },
-          "salary": {
+          "industry": {
             "type": "string",
-            "description": "The salary offered for the job"
+            "description": "The industry of the job"
           },
-          "location": {
+          "country": {
             "type": "string",
-            "description": "The location of the job"
+            "description": "The country of the job"
+          },
+          "region": {
+            "type": "string",
+            "description": "The region of the job"
+          },
+          "city": {
+            "type": "string",
+            "description": "The city of the job"
+          },
+          "description": {
+            "type": "string",
+            "description": "The description of the job"
+          },
+          "requirements": {
+            "type": "string",
+            "description": "The requirements of the job"
+          },
+          "employmentType": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "FULL_TIME",
+                "PART_TIME",
+                "HOURLY_JOB",
+                "FLEXIBLE_SCHEDULE"
+              ]
+            },
+            "description": "The employment types for the job"
+          },
+          "locationType": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["ON_SITE", "REMOTE", "HYBRID", "RELOCATION"]
+            },
+            "description": "The location types for the job"
+          },
+          "compensation": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["WEEKLY", "MONTHLY"]
+            },
+            "description": "The compensation types for the job"
+          },
+          "skillIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The IDs of the skills required for the job"
+          },
+          "responsibilities": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The responsibilities of the job"
           }
         },
         "required": [
           "title",
-          "description",
           "companyName",
-          "salary",
-          "location"
+          "industry",
+          "country",
+          "region",
+          "city",
+          "description",
+          "requirements",
+          "employmentType",
+          "locationType",
+          "compensation",
+          "skillIds",
+          "responsibilities"
         ]
       }
     }
