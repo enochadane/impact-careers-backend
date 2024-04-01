@@ -1953,6 +1953,41 @@
           }
         }
       }
+    },
+    "/resume/all": {
+      "get": {
+        "tags": ["Resume"],
+        "summary": "Get all resumes for a user",
+        "description": "Retrieve a list of all resumes generated for a user",
+        "security": [
+          {
+            "bearerAuthorization": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of resumes retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "id": "string",
+                    "userId": "string",
+                    "pdfPath": "string"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No resumes found for the specified user"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      }
     }
   },
   "components": {

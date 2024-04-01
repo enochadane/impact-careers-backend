@@ -55,3 +55,20 @@ export const generateEnhancedResume = async (req: Request, res: Response) => {
     res.status(500).json({ message: 'Internal server error' });
   }
 };
+
+export const getResumesByUserId = async (req: Request, res: Response) => {
+  try {
+    const user = res.locals.user;
+
+    const resumes = await prisma.resume.findMany({
+      where: {
+        userId: user.id,
+      },
+    });
+
+    res.status(200).json(resumes);
+  } catch (error) {
+    console.error('Error retrieving resumes for user:', error);
+    res.status(500).json({ message: 'Internal server error' });
+  }
+};
