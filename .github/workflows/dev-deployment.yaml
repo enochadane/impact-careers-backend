@@ -10,7 +10,7 @@ permissions:
 
 env:
   REPOSITORY_NAME: impact-career-backend-dev
-  CONTAINER_NAME: impact-careers-backend-dev	
+  CONTAINER_NAME: impact-careers-backend-dev
   SERVICE_NAME: impact-careers-backend-service-dev
   CLUSTER_NAME: impact-careers-backend-dev
 
@@ -127,4 +127,3 @@ jobs:
           ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
         run: |
           docker logout $ECR_REGISTRY && rm -rf ~/.docker/config.json
-          

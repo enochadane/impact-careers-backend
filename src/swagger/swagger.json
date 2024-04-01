@@ -1898,6 +1898,96 @@
           }
         }
       }
+    },
+    "/resume/enhance": {
+      "post": {
+        "tags": ["Resume"],
+        "summary": "Enhance candidate's Resume",
+        "description": "Enhances the candidate's Resume using OpenAI.",
+        "security": [
+          {
+            "bearerAuthorization": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "parsedResume": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "Parsed resume file uploaded by the candidate",
+                    "example": "John Doe\n123 Main Street, Anytown, USA\nPhone: (555) 123-4567\nEmail: john.doe@email.com\n\nSummary:\nExperienced software engineer with a passion for developing innovative solutions. Skilled in JavaScript, Python, and React. Strong problem-solving abilities and a collaborative team player.\n\nExperience:\nSoftware Engineer, XYZ Tech Inc.\n- Developed and maintained web applications using React and Node.js.\n- Implemented RESTful APIs and integrated with third-party services.\n- Collaborated with cross-functional teams to deliver high-quality software solutions.\n\nEducation:\nBachelor of Science in Computer Science\nXYZ University\n\nSkills:\n- JavaScript\n- React\n- Node.js\n- Python\n- HTML\n- CSS\n\nCertifications:\n- AWS Certified Solutions Architect\n- Microsoft Certified: Azure Developer Associate\n\nLanguages:\n- English (Native)\n- Spanish (Intermediate)\n\nReferences available upon request."
+                  }
+                },
+                "required": ["parsedResume"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Enhanced Resume file",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      }
+    },
+    "/resume/all": {
+      "get": {
+        "tags": ["Resume"],
+        "summary": "Get all resumes for a user",
+        "description": "Retrieve a list of all resumes generated for a user",
+        "security": [
+          {
+            "bearerAuthorization": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of resumes retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "id": "string",
+                    "userId": "string",
+                    "pdfPath": "string"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No resumes found for the specified user"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      }
     }
   },
   "components": {
