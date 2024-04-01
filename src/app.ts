@@ -43,6 +43,7 @@ app.use('/api/users', routes.userRouter);
 app.use('/api/skills', routes.skillRouter);
 app.use('/api/survey', routes.surveyRouter);
 app.use('/api/jobs', routes.jobRouter);
+app.use('/api/resume', routes.resumeRouter);
 
 app.get('/api/health', (req, res) => {
   res.status(200).json({ status: 'OK' });

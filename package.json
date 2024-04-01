@@ -11,6 +11,7 @@
     "prisma:db:push": "dotenv -e .env prisma db push",
     "prisma:db:push:test": "dotenv -e .env.local prisma db push",
     "prisma:db:reset": "prisma migrate reset",
+    "format": "prettier --write .",
     "lint": "eslint src/**/*.ts --fix",
     "test": "NODE_ENV=test dotenv -e .env.test jest --detectOpenHandles --config=jest.config.ts"
   },
@@ -49,7 +50,9 @@
     "jsonwebtoken": "^9.0.2",
     "lodash": "^4.17.21",
     "nodemailer": "^6.9.9",
+    "openai": "^4.31.0",
     "prisma": "^5.9.1",
+    "puppeteer": "^22.6.1",
     "swagger-ui-express": "^5.0.0"
   },
   "keywords": [],
