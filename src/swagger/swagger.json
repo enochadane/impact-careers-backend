@@ -1834,38 +1834,6 @@
             "description": "Internal server error"
           }
         }
-      },
-      "delete": {
-        "tags": ["Saved Jobs"],
-        "summary": "Delete a saved job for a user",
-        "security": [
-          {
-            "bearerAuthorization": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "description": "ID of the saved job",
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Job deleted successfully"
-          },
-          "400": {
-            "description": "Bad request - invalid input parameters"
-          },
-          "500": {
-            "$ref": "#/components/responses/internal-server-error"
-          }
-        }
       }
     },
     "/jobs/saved": {

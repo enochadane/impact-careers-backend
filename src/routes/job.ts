@@ -7,21 +7,14 @@ import {
   postScrapedJobs,
   updateJob,
 } from '../controllers/job';
-import {
-  deleteSavedJob,
-  getSavedJobsForUser,
-  saveJobForUser,
-} from '../controllers/saved-job';
-import { isAuthorized } from '../middlewares/auth';
+import { toggleSavedJob, getSavedJobsByUserId } from '../controllers/saved-job';
 import { getRecommendedJobsByUserId } from '../controllers/recommended-job';
+import { isAuthorized } from '../middlewares/auth';
 
 const router = Router();
 
-router.route('/saved').get(isAuthorized, getSavedJobsForUser);
-router
-  .route('/saved/:id')
-  .post(isAuthorized, saveJobForUser)
-  .delete(isAuthorized, deleteSavedJob);
+router.route('/saved').get(isAuthorized, getSavedJobsByUserId);
+router.route('/saved/:id').post(isAuthorized, toggleSavedJob);
 
 router.route('/recommended').get(isAuthorized, getRecommendedJobsByUserId);
 

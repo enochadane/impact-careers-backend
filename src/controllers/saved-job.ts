@@ -6,7 +6,7 @@ import { getAllJobsSchema } from '../validators/job';
 
 const prisma = new PrismaClient();
 
-export const saveJobForUser = async (req: Request, res: Response) => {
+export const toggleSavedJob = async (req: Request, res: Response) => {
   const { id } = req.params;
 
   const user = res.locals.user;
@@ -20,21 +20,40 @@ export const saveJobForUser = async (req: Request, res: Response) => {
   }
 
   try {
-    const savedJob = await prisma.savedJob.create({
-      data: {
+    const existingSavedJob = await prisma.savedJob.findFirst({
+      where: {
         userId: user.id,
         jobId: id,
       },
     });
 
-    res.status(201).json({ savedJob });
+    if (existingSavedJob) {
+      await prisma.savedJob.delete({
+        where: {
+          id: existingSavedJob.id,
+        },
+      });
+
+      return res.status(200).json({ message: 'Job unsaved successfully' });
+    } else {
+      const savedJob = await prisma.savedJob.create({
+        data: {
+          userId: user.id,
+          jobId: id,
+        },
+      });
+
+      return res
+        .status(201)
+        .json({ savedJob, message: 'Job saved successfully' });
+    }
   } catch (error) {
-    console.error('Error saving job for user:', error);
-    res.status(500).json({ message: 'Internal server error' });
+    console.error('Error toggling saved job for user:', error);
+    return res.status(500).json({ message: 'Internal server error' });
   }
 };
 
-export const getSavedJobsForUser = async (req: Request, res: Response) => {
+export const getSavedJobsByUserId = async (req: Request, res: Response) => {
   try {
     const page = parseInt(req.query.page as string) || 1;
     const pageSize = parseInt(req.query.pageSize as string) || 10;
@@ -67,23 +86,6 @@ export const getSavedJobsForUser = async (req: Request, res: Response) => {
     res.status(200).json({ totalCount, savedJobs });
   } catch (error) {
     console.error('Error fetching saved jobs for user:', error);
-    res.status(500).json({ message: 'Internal server error' });
-  }
-};
-
-export const deleteSavedJob = async (req: Request, res: Response) => {
-  const { id } = req.params;
-
-  try {
-    await prisma.savedJob.delete({
-      where: {
-        id,
-      },
-    });
-
-    res.status(204).json({ message: 'Saved job deleted successfully' });
-  } catch (error) {
-    console.error('Error deleting saved job:', error);
     res.status(500).json({ message: 'Internal server error' });
   }
 };
