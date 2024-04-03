@@ -1,18 +1,20 @@
 import { Request, Response } from 'express';
 import { PrismaClient } from '@prisma/client';
-import { saveJobSchema } from '../validators/saved-jobs';
+
+import { uuidSchema } from '../validators';
+import { getAllJobsSchema } from '../validators/job';
 
 const prisma = new PrismaClient();
 
 export const saveJobForUser = async (req: Request, res: Response) => {
-  const { jobId } = req.params;
+  const { id } = req.params;
 
   const user = res.locals.user;
   if (!user) {
     return res.status(404).json({ message: 'User not found' });
   }
 
-  const { error } = saveJobSchema.validate(req.params);
+  const { error } = uuidSchema.validate(req.params);
   if (error) {
     return res.status(422).json({ error: error.details[0].message });
   }
@@ -21,7 +23,7 @@ export const saveJobForUser = async (req: Request, res: Response) => {
     const savedJob = await prisma.savedJob.create({
       data: {
         userId: user.id,
-        jobId,
+        jobId: id,
       },
     });
 
@@ -33,12 +35,21 @@ export const saveJobForUser = async (req: Request, res: Response) => {
 };
 
 export const getSavedJobsForUser = async (req: Request, res: Response) => {
-  const user = res.locals.user;
-  if (!user) {
-    return res.status(404).json({ message: 'User not found' });
-  }
-
   try {
+    const page = parseInt(req.query.page as string) || 1;
+    const pageSize = parseInt(req.query.pageSize as string) || 10;
+    const skip = (page - 1) * pageSize;
+
+    const { error } = getAllJobsSchema.validate(req.query);
+    if (error) {
+      return res.status(422).json({ error: error.details[0].message });
+    }
+
+    const user = res.locals.user;
+    if (!user) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+
     const savedJobs = await prisma.savedJob.findMany({
       where: {
         userId: user.id,
@@ -46,9 +57,14 @@ export const getSavedJobsForUser = async (req: Request, res: Response) => {
       include: {
         job: true,
       },
+      take: pageSize,
+      skip,
+    });
+    const totalCount = await prisma.savedJob.count({
+      where: { userId: user.id },
     });
 
-    res.status(200).json({ savedJobs });
+    res.status(200).json({ totalCount, savedJobs });
   } catch (error) {
     console.error('Error fetching saved jobs for user:', error);
     res.status(500).json({ message: 'Internal server error' });

@@ -6,6 +6,7 @@ import {
   getAllJobsSchema,
   updateJobSchema,
 } from '../validators/job';
+import { recommendJob } from '../services/recommend-job';
 
 const prisma = new PrismaClient();
 
@@ -27,6 +28,14 @@ export const postScrapedJobs = async (req: Request, res: Response) => {
         },
       });
       createdJobs.push(createdJob);
+
+      const input = `
+        Job title ${job.title}
+        Job description ${job.description}
+        Location ${job.location}
+       `;
+
+      await recommendJob(input, createdJob.id);
     }
 
     res.status(201).json({
@@ -79,6 +88,19 @@ export const createJob = async (req: Request, res: Response) => {
         responsibilities,
       },
     });
+
+    const input = `
+      Job title ${title}
+      Job description ${description}
+      Location ${country}  ${region} ${city}
+      Location type ${locationType}
+      Industry ${industry}
+      Requirements ${requirements}
+      Employment type ${employmentType}
+      Responsibilities ${responsibilities}
+    `;
+
+    await recommendJob(input, job.id);
 
     res.status(201).json({ message: 'Job created successfully', job });
   } catch (error) {

@@ -198,6 +198,8 @@ export const updateIdealJob = async (req: Request, res: Response) => {
       },
     });
 
+    await saveUserProfileToPinecone(user.id);
+
     res.status(200).json({
       message: 'Ideal Job updated successfully',
       updatedIdealJob,

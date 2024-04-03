@@ -14,7 +14,7 @@ interface TokenPayload {
 const getAccessToken = async (payload: TokenPayload) => {
   return jwt.sign(payload, configs.JWT_ACCESS_TOKEN_SECRET_KEY, {
     algorithm: jwtHashAlgorithm,
-    expiresIn: 300,
+    expiresIn: '12h',
   });
 };
 

@@ -1795,7 +1795,7 @@
         }
       }
     },
-    "/users/saved-jobs/{jobId}": {
+    "/jobs/saved/{id}": {
       "post": {
         "tags": ["Saved Jobs"],
         "summary": "Save a job for a user",
@@ -1806,7 +1806,7 @@
         ],
         "parameters": [
           {
-            "name": "jobId",
+            "name": "id",
             "in": "path",
             "required": true,
             "schema": {
@@ -1834,38 +1834,7 @@
             "description": "Internal server error"
           }
         }
-      }
-    },
-    "/users/saved-jobs": {
-      "get": {
-        "tags": ["Saved Jobs"],
-        "summary": "Retrieve saved jobs for a user",
-        "security": [
-          {
-            "bearerAuthorization": []
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Saved jobs retrieved successfully",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/OkResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad request"
-          },
-          "500": {
-            "description": "Internal server error"
-          }
-        }
-      }
-    },
-    "/users/saved-jobs/{id}": {
+      },
       "delete": {
         "tags": ["Saved Jobs"],
         "summary": "Delete a saved job for a user",
@@ -1895,6 +1864,108 @@
           },
           "500": {
             "$ref": "#/components/responses/internal-server-error"
+          }
+        }
+      }
+    },
+    "/jobs/saved": {
+      "get": {
+        "tags": ["Saved Jobs"],
+        "summary": "Retrieve saved jobs for a user",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Page number for pagination (default: 1)",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "description": "Number of items per page (default: 10)",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 10
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuthorization": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Saved jobs retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      }
+    },
+    "/jobs/recommended": {
+      "get": {
+        "tags": ["Recommended Jobs"],
+        "summary": "Retrieve recommended jobs for a user",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Page number for pagination (default: 1)",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "description": "Number of items per page (default: 10)",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 10
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuthorization": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Recommended jobs retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request"
+          },
+          "500": {
+            "description": "Internal server error"
           }
         }
       }

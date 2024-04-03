@@ -38,14 +38,12 @@ export const saveUserProfileToPinecone = async (userId: string) => {
     `;
 
   const embedding = await generateEmbedding(input);
-  const index = pinecone.index('impact-careers');
+  const index = pinecone.index('job-matches');
 
-  const upsertResponse = await index.namespace('users').upsert([
+  await index.namespace('users').upsert([
     {
       id: userId,
       values: embedding,
     },
   ]);
-
-  console.log('upsert response: ', upsertResponse);
 };
