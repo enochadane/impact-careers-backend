@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import { PrismaClient } from '@prisma/client';
 import { idealJobSchema, updateIdealJobSchema } from '../../validators/survey';
+import { saveUserProfileToPinecone } from '../../services/pinecone-service';
 
 const prisma = new PrismaClient();
 
@@ -81,6 +82,8 @@ export const createIdealJob = async (req: Request, res: Response) => {
         },
       });
     }
+
+    await saveUserProfileToPinecone(user.id);
 
     res
       .status(201)
@@ -194,6 +197,8 @@ export const updateIdealJob = async (req: Request, res: Response) => {
         },
       },
     });
+
+    await saveUserProfileToPinecone(user.id);
 
     res.status(200).json({
       message: 'Ideal Job updated successfully',
