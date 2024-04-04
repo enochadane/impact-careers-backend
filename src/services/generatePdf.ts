@@ -1,4 +1,5 @@
 import fs from 'fs';
+import path from 'path';
 import puppeteer from 'puppeteer';
 
 export const generatePdf = async (html, candidateId) => {
@@ -9,7 +10,13 @@ export const generatePdf = async (html, candidateId) => {
   await browser.close();
 
   const filename = `resume_${new Date().getTime()}.pdf`;
-  const filePath = `./resumes/${candidateId}/${filename}`;
+  const directoryPath = `./resumes/${candidateId}`;
+  const filePath = path.join(directoryPath, filename);
+
+  if (!fs.existsSync(directoryPath)) {
+    fs.mkdirSync(directoryPath, { recursive: true });
+  }
+
   fs.writeFileSync(filePath, pdf);
 
   return filePath;
