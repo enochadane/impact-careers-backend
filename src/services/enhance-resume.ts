@@ -8,7 +8,7 @@ export const enhanceResume = async (candidateProfile, parsedResume) => {
         {
           role: 'system',
           content: `You are an advanced AI that enhances resume from a candidate profile and thier uploaded cv.
-                    The candidate profile is going to be given directly from the database record and going to be in a text format.
+                    The candidate profile is going to be in a text format.
                     The candidate's existing(uploaded) cv is directly coming from the user input(frontend) as a file and is parsed before sent to backend, so it will be in a text format.
                     You only return the resume and don't include any more details. 
                     The resume will contain an objective. The resume does not include the Ideal Job description.
