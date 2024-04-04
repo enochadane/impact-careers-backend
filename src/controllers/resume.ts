@@ -3,6 +3,7 @@ import { PrismaClient } from '@prisma/client';
 
 import { enhanceResume } from '../services/enhance-resume';
 import { generatePdf } from '../services/generatePdf';
+import { extractTextFromPDF } from '../utils/pdf-extractor';
 
 const prisma = new PrismaClient();
 
@@ -37,10 +38,11 @@ export const generateEnhancedResume = async (req: Request, res: Response) => {
       return res.status(404).json({ message: 'Candidate profile not found' });
     }
 
-    const { parsedResume } = req.body;
+    const { resume } = req.body;
+    const parsedResume = await extractTextFromPDF(resume);
 
     const enhancedResume = await enhanceResume(candidateProfile, parsedResume);
-    const pdfPath = await generatePdf(enhancedResume);
+    const pdfPath = await generatePdf(enhancedResume, candidateProfile.id);
 
     const savedResume = await prisma.resume.create({
       data: {

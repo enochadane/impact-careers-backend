@@ -1955,11 +1955,11 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "parsedResume": {
+                  "resume": {
                     "type": "string",
                     "format": "binary",
-                    "description": "Parsed resume file uploaded by the candidate",
-                    "example": "John Doe\n123 Main Street, Anytown, USA\nPhone: (555) 123-4567\nEmail: john.doe@email.com\n\nSummary:\nExperienced software engineer with a passion for developing innovative solutions. Skilled in JavaScript, Python, and React. Strong problem-solving abilities and a collaborative team player.\n\nExperience:\nSoftware Engineer, XYZ Tech Inc.\n- Developed and maintained web applications using React and Node.js.\n- Implemented RESTful APIs and integrated with third-party services.\n- Collaborated with cross-functional teams to deliver high-quality software solutions.\n\nEducation:\nBachelor of Science in Computer Science\nXYZ University\n\nSkills:\n- JavaScript\n- React\n- Node.js\n- Python\n- HTML\n- CSS\n\nCertifications:\n- AWS Certified Solutions Architect\n- Microsoft Certified: Azure Developer Associate\n\nLanguages:\n- English (Native)\n- Spanish (Intermediate)\n\nReferences available upon request."
+                    "description": "base64 string",
+                    "example": "JVBERi0xLjQKJeLjz9MKMyAwIG9iago8PC9UeXBlL1hPYmplY3QvQ29sb3JTcGFjZS9EZXZpY2VHcmF5..."
                   }
                 },
                 "required": ["parsedResume"]

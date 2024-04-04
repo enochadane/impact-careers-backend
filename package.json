@@ -52,6 +52,8 @@
     "lodash": "^4.17.21",
     "nodemailer": "^6.9.9",
     "openai": "^4.31.0",
+    "pdf-parse": "^1.1.1",
+    "pdfjs-dist": "^4.0.379",
     "prisma": "^5.9.1",
     "puppeteer": "^22.6.1",
     "swagger-ui-express": "^5.0.0"
