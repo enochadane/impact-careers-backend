@@ -3,7 +3,9 @@ import path from 'path';
 import puppeteer from 'puppeteer';
 
 export const generatePdf = async (html, candidateId) => {
-  const browser = await puppeteer.launch();
+  const browser = await puppeteer.launch({
+    args: ['--no-sandbox', '--disabled-setupid-sandbox'],
+  });
   const page = await browser.newPage();
   await page.setContent(html);
   const pdf = await page.pdf({ format: 'A4' });
