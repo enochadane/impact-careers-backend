@@ -2027,6 +2027,43 @@
           }
         }
       }
+    },
+    "/resume/getPdf/{filePath}": {
+      "get": {
+        "summary": "Get PDF File",
+        "description": "Retrieve a PDF file by its file path",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "filePath",
+            "description": "The relative file path to the PDF file within the 'resumes' folder",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "./resumes/123/resume_datetime.pdf"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "PDF file retrieved successfully",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "PDF file not found"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      }
     }
   },
   "components": {
