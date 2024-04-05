@@ -1,5 +1,9 @@
 FROM node:20
 
+# Create a non-root user
+RUN useradd -m myuser
+USER myuser
+
 WORKDIR /app
 
 # Update package index and install dependencies
