@@ -4,7 +4,9 @@ WORKDIR /app
 
 COPY package*.json ./
 
-RUN npm ci
+RUN apt-get install chromium-browser &&\
+    npm ci 
+    
 
 COPY . .
 
