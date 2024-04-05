@@ -1,16 +1,12 @@
 FROM node:20
 
-# Create a non-root user
-RUN useradd -m myuser
-USER myuser
-
 WORKDIR /app
 
 # Update package index and install dependencies
 RUN apt-get update && \
     apt-get install -y \
     chromium \
-    
+    && rm -rf /var/lib/apt/lists/*
 
 # Copy package.json and package-lock.json
 COPY package*.json ./
