@@ -1,4 +1,5 @@
 import { Request, Response } from 'express';
+import path from 'path';
 import { PrismaClient } from '@prisma/client';
 
 import { enhanceResume } from '../services/enhance-resume';
@@ -71,6 +72,18 @@ export const getResumesByUserId = async (req: Request, res: Response) => {
     res.status(200).json(resumes);
   } catch (error) {
     console.error('Error retrieving resumes for user:', error);
+    res.status(500).json({ message: 'Internal server error' });
+  }
+};
+
+export const getPdfByFilePath = async (req: Request, res: Response) => {
+  try {
+    const { filepath } = req.params;
+    const absoluteFilePath = path.join(__dirname, '..', '..', filepath);
+
+    res.sendFile(absoluteFilePath);
+  } catch (error) {
+    console.error('Error serving PDF file:', error);
     res.status(500).json({ message: 'Internal server error' });
   }
 };
