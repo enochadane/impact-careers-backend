@@ -1,0 +1,14 @@
+# dependencies
+/node_modules
+
+# build
+/dist
+
+# test
+/coverage
+
+# env
+.env*
+
+# generated pdfs
+/resumes

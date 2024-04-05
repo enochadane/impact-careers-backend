@@ -1,0 +1,233 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id              String           @id @default(uuid())
+  firstName       String
+  lastName        String
+  email           String           @unique
+  roles           Role[]
+  verified        Boolean          @default(false)
+  survey          Survey?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  savedJobs       SavedJob[]
+  resume          Resume[]
+  recommendedJobs RecommendedJob[]
+}
+
+model Role {
+  id          Int      @id @default(autoincrement())
+  name        RoleName @unique @default(EMPLOYEE)
+  description String?
+  users       User[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Otp {
+  id        String   @id @default(uuid())
+  email     String
+  otp       String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Survey {
+  id               String                  @id @default(uuid())
+  userId           String                  @unique
+  user             User                    @relation(fields: [userId], references: [id])
+  genralInfo       GeneralInfo?
+  idealJob         IdealJob?
+  skills           Skill[]
+  workHistories    WorkHistory[]
+  certifications   Certification[]
+  educations       Education[]
+  completionStatus SectionCompletionStatus @default(PENDING)
+  createdAt        DateTime                @default(now())
+  updatedAt        DateTime                @updatedAt
+}
+
+model GeneralInfo {
+  id                String   @id @default(uuid())
+  legallyAuthorized Boolean
+  bio               String
+  currentCountry    String
+  currentRegion     String
+  currentCity       String
+  survey            Survey   @relation(fields: [surveyId], references: [id])
+  surveyId          String   @unique
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+model Skill {
+  id        String     @id @default(uuid())
+  name      String
+  surveys   Survey[]
+  idealJobs IdealJob[]
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  job       Job[]
+}
+
+model WorkHistory {
+  id             String   @id @default(uuid())
+  jobTitle       String
+  companyName    String
+  industry       String
+  employmentType String
+  locationType   String
+  startDate      DateTime
+  endDate        DateTime
+  description    String
+  surveyId       String
+  survey         Survey   @relation(fields: [surveyId], references: [id])
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model Certification {
+  id                  String   @id @default(uuid())
+  title               String
+  issuingOrganization String
+  issueDate           DateTime
+  expirationDate      DateTime
+  credentialId        String
+  credentialUrl       String
+  surveyId            String
+  survey              Survey   @relation(fields: [surveyId], references: [id])
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+}
+
+model Education {
+  id           String   @id @default(uuid())
+  school       String
+  degree       String
+  fieldOfStudy String
+  startDate    DateTime
+  endDate      DateTime
+  description  String
+  survey       Survey   @relation(fields: [surveyId], references: [id])
+  surveyId     String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model IdealJob {
+  id                      String   @id @default(uuid())
+  jobTitle                String
+  preferredIndustry       String
+  employmentType          String
+  locationType            String
+  preferredCompensation   String
+  preferredCountry        String
+  preferredRegion         String
+  preferredCity           String
+  skills                  Skill[]
+  desiredResponsibilities String[]
+  additionalComments      String
+  survey                  Survey   @relation(fields: [surveyId], references: [id])
+  surveyId                String   @unique
+  createdAt               DateTime @default(now())
+  updatedAt               DateTime @updatedAt
+}
+
+model Job {
+  id               String           @id @default(uuid())
+  title            String
+  companyName      String
+  industry         String?
+  country          String?
+  region           String?
+  city             String?
+  description      String
+  requirements     String?
+  employmentType   EmploymentType[]
+  locationType     LocationType[]
+  compensation     Compensation[]
+  skills           Skill[]
+  responsibilities String[]
+  time             DateTime?
+  salary           String?
+  location         String?
+  url              String?
+  savedJobs        SavedJob[]
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+  recommendedJobs  RecommendedJob[]
+}
+
+model SavedJob {
+  id        String   @id @default(uuid())
+  user      User     @relation(fields: [userId], references: [id])
+  userId    String
+  job       Job      @relation(fields: [jobId], references: [id])
+  jobId     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model RecommendedJob {
+  id        String   @id @default(uuid())
+  user      User     @relation(fields: [userId], references: [id])
+  userId    String
+  job       Job      @relation(fields: [jobId], references: [id])
+  jobId     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Resume {
+  id        String   @id @default(uuid())
+  user      User     @relation(fields: [userId], references: [id])
+  userId    String
+  pdfPath   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+enum RoleName {
+  EMPLOYEE
+  EMPLOYER
+}
+
+enum SectionCompletionStatus {
+  PENDING
+  GENERAL_INFO
+  SKILL
+  WORK_HISTORY
+  CERTIFICATION
+  EDUCATION
+  COMPLETED
+}
+
+enum EmploymentType {
+  FULL_TIME
+  PART_TIME
+  HOURLY_JOB
+  FLEXIBLE_SCHEDULE
+}
+
+enum LocationType {
+  ON_SITE
+  REMOTE
+  HYBRID
+  RELOCATION
+}
+
+enum Compensation {
+  WEEKLY
+  MONTHLY
+}

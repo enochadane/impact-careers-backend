@@ -1,0 +1,131 @@
+name: Build & Deploy Impact Careers Backend on DEV
+
+on:
+  push:
+    branches:
+      - develop
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  REPOSITORY_NAME: impact-career-backend-dev
+  CONTAINER_NAME: impact-careers-backend-dev
+  SERVICE_NAME: impact-careers-backend-service-dev
+  CLUSTER_NAME: impact-careers-backend-dev
+
+jobs:
+  Trivy-test_Build-and-Push-Image:
+    name: Test and Build Docker image
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v2
+
+      - name: configure aws credentials
+        uses: aws-actions/configure-aws-credentials@v1
+        with:
+          role-to-assume: arn:aws:iam::938508880305:role/github-role
+          aws-region: us-east-2
+
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v1
+
+      - name: Set env vars # echo "variable=value" > .env
+        run: |
+          echo "DATABASE_URL=${{ secrets.DATABASE_URL_DEV }}" >> .env
+          echo "JWT_ACCESS_TOKEN_SECRET_KEY=${{ secrets.JWT_ACCESS_TOKEN_SECRET_KEY_DEV }}" >> .env
+          echo "JWT_REFRESH_TOKEN_SECRET_KEY=${{ secrets.JWT_REFRESH_TOKEN_SECRET_KEY_DEV }}" >> .env
+          echo "SENDER=impactcareers98@gmail.com" >> .env
+          echo "APP_PASSWORD=${{ secrets.APP_PASSWORD_DEV }}" >> .env
+          echo "GOOGLE_CLIENT_ID=${{ secrets.GOOGLE_CLIENT_ID_DEV }}" >> .env
+          echo "GOOGLE_CLIENT_SECRET=${{ secrets.GOOGLE_CLIENT_SECRET_DEV }}" >> .env
+          echo "GOOGLE_REDIRECT_URI=${{ secrets.GOOGLE_REDIRECT_URI_DEV }}" >> .env
+          echo "FACEBOOK_CLIENT_ID=${{ secrets.FACEBOOK_CLIENT_ID_DEV }}" >> .env
+          echo "FACEBOOK_CLIENT_SECRET=${{ secrets.FACEBOOK_CLIENT_SECRET_DEV }}" >> .env
+          echo "FACEBOOK_REDIRECT_URI=${{ secrets.FACEBOOK_REDIRECT_URI_DEV }}" >> .env
+          echo "LINKEDIN_CLIENT_ID=${{ secrets.LINKEDIN_CLIENT_ID_DEV }}" >> .env
+          echo "LINKEDIN_CLIENT_SECRET=${{ secrets.LINKEDIN_CLIENT_SECRET_DEV }}" >> .env
+          echo "LINKEDIN_REDIRECT_URI=${{ secrets.LINKEDIN_REDIRECT_URI_DEV }}" >> .env
+          echo "OPEN_AI_KEY=${{ secrets.OPEN_AI_KEY_DEV }}" >> .env
+          echo "PINECONE_KEY=${{ secrets.PINECONE_KEY_DEV }}" >> .env
+
+      - name: Run Trivy vulnerability scanner in repo mode
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: 'fs'
+          ignore-unfixed: true
+          severity: 'HIGH,CRITICAL'
+
+      - name: Create archive
+        run: |
+          touch artifact.tar.gz
+          tar --exclude=artifact.tar.gz --exclude=.git -zcf artifact.tar.gz .
+
+      - name: build docker image
+        run: |
+          docker build --build-arg NODE_VERSION=$(cat .nvmrc | tr -cd [:digit:].) -t ${{ steps.login-ecr.outputs.registry }}/${{ env.REPOSITORY_NAME }}:dev-impact-careers-backend-${{ github.sha }} .
+          docker images
+
+      - name: Run Trivy vulnerability scanner
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: '${{ steps.login-ecr.outputs.registry }}/${{ env.REPOSITORY_NAME }}:dev-impact-careers-backend-${{ github.sha }}'
+          format: 'table'
+          # exit-code: "1"
+          ignore-unfixed: true
+          vuln-type: 'os,library'
+          severity: 'CRITICAL,HIGH'
+
+      - name: push docker image into ECR
+        env:
+          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          docker push $ECR_REGISTRY/${{ env.REPOSITORY_NAME }}:dev-impact-careers-backend-$IMAGE_TAG  && docker logout $ECR_REGISTRY && rm -rf ~/.docker/config.json
+
+  Deploy:
+    needs: Trivy-test_Build-and-Push-Image
+    name: deploy the new image in ECS
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v2
+
+      - name: configure aws credentials
+        uses: aws-actions/configure-aws-credentials@v1
+        with:
+          role-to-assume: arn:aws:iam::938508880305:role/github-role
+          aws-region: us-east-2
+
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v1
+
+      - name: Fill in the new image ID in the Amazon ECS task definition
+        id: task-def
+        uses: aws-actions/amazon-ecs-render-task-definition@v1
+        with:
+          task-definition: .github/workflows/.CICD-dev/task-definition.json
+          container-name: ${{ env.CONTAINER_NAME }}
+          image: ${{ steps.login-ecr.outputs.registry }}/${{ env.REPOSITORY_NAME }}:dev-impact-careers-backend-${{ github.sha }}
+
+      - name: Deploy Amazon ECS task definition
+        uses: aws-actions/amazon-ecs-deploy-task-definition@v1
+        with:
+          task-definition: ${{ steps.task-def.outputs.task-definition }}
+          service: ${{ env.SERVICE_NAME }}
+          cluster: ${{ env.CLUSTER_NAME }}
+          wait-for-service-stability: true
+
+      - name: Print ECS Events
+        run: aws ecs describe-services --cluster ${{ env.CLUSTER_NAME }} --services ${{ env.SERVICE_NAME }}
+
+      - name: Logout form the ECR
+        env:
+          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+        run: |
+          docker logout $ECR_REGISTRY && rm -rf ~/.docker/config.json
