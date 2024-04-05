@@ -49,6 +49,8 @@ jobs:
           echo "LINKEDIN_CLIENT_ID=${{ secrets.LINKEDIN_CLIENT_ID_DEV }}" >> .env
           echo "LINKEDIN_CLIENT_SECRET=${{ secrets.LINKEDIN_CLIENT_SECRET_DEV }}" >> .env
           echo "LINKEDIN_REDIRECT_URI=${{ secrets.LINKEDIN_REDIRECT_URI_DEV }}" >> .env
+          echo "OPEN_AI_KEY=${{ secrets.OPEN_AI_KEY_DEV }}" >> .env
+          echo "PINECONE_KEY=${{ secrets.PINECONE_KEY_DEV }}" >> .env
 
       - name: Run Trivy vulnerability scanner in repo mode
         uses: aquasecurity/trivy-action@master
