@@ -40,7 +40,6 @@ jobs:
           echo "DATABASE_URL=${{ secrets.DATABASE_URL_PROD }}" >> .env
           echo "JWT_ACCESS_TOKEN_SECRET_KEY=${{ secrets.JWT_ACCESS_TOKEN_SECRET_KEY_PROD }}" >> .env
           echo "JWT_REFRESH_TOKEN_SECRET_KEY=${{ secrets.JWT_REFRESH_TOKEN_SECRET_KEY_PROD }}" >> .env
-          echo "API_KEY=${{ secrets.API_KEY_PROD }}" >> .env
           echo "SENDER=impactcareers98@gmail.com" >> .env
           echo "APP_PASSWORD=${{ secrets.APP_PASSWORD_PROD }}" >> .env
           echo "OPEN_AI_KEY=${{ secrets.OPEN_AI_KEY_PROD }}" >> .env
