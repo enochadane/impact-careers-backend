@@ -1,6 +1,6 @@
 {
   "compilerOptions": {
-    "module": "commonjs",
+    "module": "CommonJS",
     "esModuleInterop": true,
     "target": "es2022",
     "moduleResolution": "Node",
@@ -9,4 +9,5 @@
     "outDir": "dist",
   },
   "lib": ["es2022"],
+  "allowSyntheticDefaultImports": true,
 }

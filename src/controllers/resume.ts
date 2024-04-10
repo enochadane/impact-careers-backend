@@ -12,38 +12,11 @@ export const generateEnhancedResume = async (req: Request, res: Response) => {
   try {
     const user = res.locals.user;
 
-    const candidateProfile = await prisma.survey.findUnique({
-      where: {
-        userId: user.id,
-      },
-      include: {
-        genralInfo: true,
-        skills: true,
-        workHistories: true,
-        certifications: true,
-        educations: true,
-        idealJob: {
-          include: {
-            skills: {
-              select: {
-                id: true,
-                name: true,
-              },
-            },
-          },
-        },
-      },
-    });
-
-    if (!candidateProfile) {
-      return res.status(404).json({ message: 'Candidate profile not found' });
-    }
-
     const { resume } = req.body;
     const parsedResume = await extractTextFromPDF(resume);
 
-    const enhancedResume = await enhanceResume(candidateProfile, parsedResume);
-    const pdfPath = await generatePdf(enhancedResume, candidateProfile.id);
+    const enhancedResume = await enhanceResume(parsedResume);
+    const pdfPath = await generatePdf(enhancedResume, user.id);
 
     const savedResume = await prisma.resume.create({
       data: {
