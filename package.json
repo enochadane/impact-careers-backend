@@ -13,7 +13,8 @@
     "prisma:db:reset": "prisma migrate reset",
     "format": "prettier --write .",
     "lint": "eslint src/**/*.ts --fix",
-    "test": "NODE_ENV=test dotenv -e .env.test jest --detectOpenHandles --config=jest.config.ts"
+    "test": "NODE_ENV=test dotenv -e .env.test jest --detectOpenHandles --config=jest.config.ts",
+    "seed:skills": "ts-node src/utils/seed-skills.ts"
   },
   "devDependencies": {
     "@types/cors": "^2.8.17",
