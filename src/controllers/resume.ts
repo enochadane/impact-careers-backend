@@ -15,17 +15,19 @@ export const generateEnhancedResume = async (req: Request, res: Response) => {
     const { resume } = req.body;
     const parsedResume = await extractTextFromPDF(resume);
 
+    console.log('parsed resume: ', parsedResume);
+
     const enhancedResume = await enhanceResume(parsedResume);
     const pdfPath = await generatePdf(enhancedResume, user.id);
 
-    const savedResume = await prisma.resume.create({
-      data: {
-        user: { connect: { id: user.id } },
-        pdfPath: pdfPath,
-      },
-    });
+    // const savedResume = await prisma.resume.create({
+    //   data: {
+    //     user: { connect: { id: user.id } },
+    //     pdfPath: pdfPath,
+    //   },
+    // });
 
-    res.status(200).send(savedResume);
+    res.status(200).send('savedResume');
   } catch (error) {
     console.error('Error enhancing Resume:', error);
     res.status(500).json({ message: 'Internal server error' });
