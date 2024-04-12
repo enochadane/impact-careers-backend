@@ -2,21 +2,35 @@ import { Request, Response } from 'express';
 import path from 'path';
 import { PrismaClient } from '@prisma/client';
 
-import { enhanceResume } from '../services/enhance-resume';
+import { generateResumeService } from '../services/generate-resume';
 import { generatePdf } from '../services/generatePdf';
-import { extractTextFromPDF } from '../utils/pdf-extractor';
 
 const prisma = new PrismaClient();
 
-export const generateEnhancedResume = async (req: Request, res: Response) => {
+export const generateResume = async (req: Request, res: Response) => {
   try {
     const user = res.locals.user;
 
-    const { resume } = req.body;
-    const parsedResume = await extractTextFromPDF(resume);
+    const userProfile = await prisma.user.findUnique({
+      where: {
+        id: user.id,
+      },
+      include: {
+        survey: {
+          include: {
+            genralInfo: true,
+            skills: true,
+            workHistories: true,
+            certifications: true,
+            educations: true,
+            idealJob: true,
+          },
+        },
+      },
+    });
 
-    const enhancedResume = await enhanceResume(parsedResume);
-    const pdfPath = await generatePdf(enhancedResume, user.id);
+    const generatedResume = await generateResumeService(userProfile);
+    const pdfPath = await generatePdf(generatedResume, user.id);
 
     const savedResume = await prisma.resume.create({
       data: {

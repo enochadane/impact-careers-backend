@@ -1938,38 +1938,19 @@
         }
       }
     },
-    "/resume/enhance": {
-      "post": {
+    "/resume/generate": {
+      "get": {
         "tags": ["Resume"],
-        "summary": "Enhance candidate's Resume",
-        "description": "Enhances the candidate's Resume using OpenAI.",
+        "summary": "Generate resume for a candidate",
+        "description": "Generates Resume for the candidate using OpenAI.",
         "security": [
           {
             "bearerAuthorization": []
           }
         ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "resume": {
-                    "type": "string",
-                    "format": "binary",
-                    "description": "base64 string",
-                    "example": "JVBERi0xLjQKJeLjz9MKMyAwIG9iago8PC9UeXBlL1hPYmplY3QvQ29sb3JTcGFjZS9EZXZpY2VHcmF5..."
-                  }
-                },
-                "required": ["parsedResume"]
-              }
-            }
-          }
-        },
         "responses": {
           "200": {
-            "description": "Enhanced Resume file",
+            "description": "Generated Resume file",
             "content": {
               "application/pdf": {
                 "schema": {
