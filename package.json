@@ -24,7 +24,6 @@
     "@types/lodash": "^4.14.202",
     "@types/node": "^20.11.7",
     "@types/nodemailer": "^6.4.14",
-    "@types/pdf-parse": "^1.1.4",
     "@types/supertest": "^6.0.2",
     "@types/swagger-ui-express": "^4.1.6",
     "@typescript-eslint/eslint-plugin": "^6.19.1",
@@ -54,7 +53,6 @@
     "lodash": "^4.17.21",
     "nodemailer": "^6.9.9",
     "openai": "^4.31.0",
-    "pdf-parse": "^1.1.1",
     "prisma": "^5.9.1",
     "puppeteer": "^22.6.1",
     "swagger-ui-express": "^5.0.0"
