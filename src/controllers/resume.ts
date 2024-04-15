@@ -2,7 +2,10 @@ import { Request, Response } from 'express';
 import path from 'path';
 import { PrismaClient } from '@prisma/client';
 
-import { generateResumeService } from '../services/generate-resume';
+import {
+  generateResumeTailoredForAJob,
+  generateResumeService,
+} from '../services/generate-resume';
 import { generatePdf } from '../services/generatePdf';
 
 const prisma = new PrismaClient();
@@ -30,6 +33,73 @@ export const generateResume = async (req: Request, res: Response) => {
     });
 
     const generatedResume = await generateResumeService(userProfile);
+    const pdfPath = await generatePdf(generatedResume, user.id);
+
+    const savedResume = await prisma.resume.create({
+      data: {
+        user: { connect: { id: user.id } },
+        pdfPath: pdfPath,
+      },
+    });
+
+    res.status(200).send(savedResume);
+  } catch (error) {
+    console.error('Error enhancing Resume:', error);
+    res.status(500).json({ message: 'Internal server error' });
+  }
+};
+
+export const generateResumeBasedOnJobDescription = async (
+  req: Request,
+  res: Response,
+) => {
+  try {
+    const user = res.locals.user;
+    const { jobId } = req.params;
+
+    const userProfile = await prisma.user.findUnique({
+      where: {
+        id: user.id,
+      },
+      include: {
+        survey: {
+          include: {
+            genralInfo: true,
+            skills: true,
+            workHistories: true,
+            certifications: true,
+            educations: true,
+            idealJob: true,
+          },
+        },
+      },
+    });
+
+    const job = await prisma.job.findUnique({
+      where: {
+        id: jobId,
+      },
+      select: {
+        title: true,
+        description: true,
+        country: true,
+        region: true,
+        city: true,
+      },
+    });
+
+    const input = `
+            Job title "${job.title}"
+            Location "${job.country}, ${job.region}, ${job.city}"
+            Job description: ${job.description}
+            `;
+
+    console.log('input: ', input);
+
+    const generatedResume = await generateResumeTailoredForAJob(
+      userProfile,
+      input,
+    );
     const pdfPath = await generatePdf(generatedResume, user.id);
 
     const savedResume = await prisma.resume.create({
