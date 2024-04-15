@@ -1974,6 +1974,54 @@
         }
       }
     },
+    "/resume/generate/{jobId}": {
+      "get": {
+        "tags": ["Resume"],
+        "summary": "Generate resume for a candidate",
+        "description": "Generates Resume for the candidate using OpenAI.",
+        "security": [
+          {
+            "bearerAuthorization": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "jobId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Job ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Generated Resume file",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      }
+    },
     "/resume/all": {
       "get": {
         "tags": ["Resume"],
