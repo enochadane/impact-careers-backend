@@ -2022,6 +2022,56 @@
         }
       }
     },
+    "/resume/parse-json": {
+      "post": {
+        "tags": ["Resume"],
+        "summary": "Parse resume to JSON",
+        "description": "Generates JSON format of the uploaded resume using OpenAI.",
+        "security": [
+          {
+            "bearerAuthorization": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "base64String": {
+                    "type": "string",
+                    "description": "Base64 string of the PDF",
+                    "example": "JVBERi0xLjQKJdPr6eEKMSAwIG9iago8PC9UaXRsZSAoSGVub2sgQWRhbmUgLSBDViAtIEdvb2dsZSBEb2NzKQovQ3JlYXRvciAoTW96aWxsYS81LjAgXChYMTE7IExpbnV4IHg4Nl82NFwpIEFwcGxlV2ViS2l0LzUzNy4zNiBcKEtIVE1MLCBsaWtlIEdlY2tvXCkgQ2hyb21lLzEyMy4wLj..."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "List of resumes retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "jsonResume": {
+                      "type": "object",
+                      "description": "resume parsed to JSON"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      }
+    },
     "/resume/all": {
       "get": {
         "tags": ["Resume"],

@@ -5,6 +5,7 @@ import {
   generateResumeBasedOnJobDescription,
   getPdfByFilePath,
   getResumesByUserId,
+  pdfToJSON,
 } from '../controllers/resume';
 
 const router = Router();
@@ -15,5 +16,6 @@ router
   .get(isAuthorized, generateResumeBasedOnJobDescription);
 router.route('/all').get(isAuthorized, getResumesByUserId);
 router.route('/getpdf/:filepath').get(getPdfByFilePath);
+router.route('/parse-json').post(isAuthorized, pdfToJSON);
 
 export default router;
