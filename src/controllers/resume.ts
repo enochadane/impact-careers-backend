@@ -7,6 +7,7 @@ import {
   generateResumeService,
 } from '../services/generate-resume';
 import { generatePdf } from '../services/generatePdf';
+import { parseJSONFromPDF } from '../services/parse-json';
 
 const prisma = new PrismaClient();
 
@@ -44,7 +45,7 @@ export const generateResume = async (req: Request, res: Response) => {
 
     res.status(200).send(savedResume);
   } catch (error) {
-    console.error('Error enhancing Resume:', error);
+    console.error('Error generating resume:', error);
     res.status(500).json({ message: 'Internal server error' });
   }
 };
@@ -111,7 +112,19 @@ export const generateResumeBasedOnJobDescription = async (
 
     res.status(200).send(savedResume);
   } catch (error) {
-    console.error('Error enhancing Resume:', error);
+    console.error('Error generating resume for a job:', error);
+    res.status(500).json({ message: 'Internal server error' });
+  }
+};
+
+export const pdfToJSON = async (req: Request, res: Response) => {
+  try {
+    const { base64String } = req.body;
+    const jsonResume = await parseJSONFromPDF(base64String);
+
+    res.status(200).send(jsonResume);
+  } catch (error) {
+    console.error('Error parsing json from pdf: ', error);
     res.status(500).json({ message: 'Internal server error' });
   }
 };
