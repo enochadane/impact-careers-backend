@@ -2215,7 +2215,12 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/JSONResume"
+                "type": "object",
+                "properties": {
+                  "json": {
+                    "$ref": "#/components/schemas/JSONResume"
+                  }
+                }
               }
             }
           }
