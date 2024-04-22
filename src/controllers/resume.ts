@@ -7,7 +7,7 @@ import {
   generateResumeService,
 } from '../services/generate-resume';
 import { generatePdf } from '../services/generatePdf';
-import { parseJSONFromPDF } from '../services/parse-json';
+import { parseJSONFromHTML, parseJSONFromPDF } from '../services/parse-json';
 
 const prisma = new PrismaClient();
 
@@ -33,13 +33,21 @@ export const generateResume = async (req: Request, res: Response) => {
       },
     });
 
-    const generatedResume = await generateResumeService(userProfile);
-    const pdfPath = await generatePdf(generatedResume, user.id);
+    const html = await generateResumeService(userProfile);
+    const json = await parseJSONFromHTML(html);
+    const pdfPath = await generatePdf(html, user.id);
 
     const savedResume = await prisma.resume.create({
       data: {
         user: { connect: { id: user.id } },
         pdfPath: pdfPath,
+      },
+    });
+
+    await prisma.jSONResume.create({
+      data: {
+        json,
+        resumeId: savedResume.id,
       },
     });
 
