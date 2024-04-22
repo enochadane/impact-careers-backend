@@ -2,48 +2,39 @@ import { Request, Response } from 'express';
 import path from 'path';
 import { PrismaClient } from '@prisma/client';
 
-import { enhanceResume } from '../services/enhance-resume';
+import {
+  generateResumeTailoredForAJob,
+  generateResumeService,
+} from '../services/generate-resume';
 import { generatePdf } from '../services/generatePdf';
-import { extractTextFromPDF } from '../utils/pdf-extractor';
+import { parseJSONFromPDF } from '../services/parse-json';
 
 const prisma = new PrismaClient();
 
-export const generateEnhancedResume = async (req: Request, res: Response) => {
+export const generateResume = async (req: Request, res: Response) => {
   try {
     const user = res.locals.user;
 
-    const candidateProfile = await prisma.survey.findUnique({
+    const userProfile = await prisma.user.findUnique({
       where: {
-        userId: user.id,
+        id: user.id,
       },
       include: {
-        genralInfo: true,
-        skills: true,
-        workHistories: true,
-        certifications: true,
-        educations: true,
-        idealJob: {
+        survey: {
           include: {
-            skills: {
-              select: {
-                id: true,
-                name: true,
-              },
-            },
+            genralInfo: true,
+            skills: true,
+            workHistories: true,
+            certifications: true,
+            educations: true,
+            idealJob: true,
           },
         },
       },
     });
 
-    if (!candidateProfile) {
-      return res.status(404).json({ message: 'Candidate profile not found' });
-    }
-
-    const { resume } = req.body;
-    const parsedResume = await extractTextFromPDF(resume);
-
-    const enhancedResume = await enhanceResume(candidateProfile, parsedResume);
-    const pdfPath = await generatePdf(enhancedResume, candidateProfile.id);
+    const generatedResume = await generateResumeService(userProfile);
+    const pdfPath = await generatePdf(generatedResume, user.id);
 
     const savedResume = await prisma.resume.create({
       data: {
@@ -54,7 +45,86 @@ export const generateEnhancedResume = async (req: Request, res: Response) => {
 
     res.status(200).send(savedResume);
   } catch (error) {
-    console.error('Error enhancing Resume:', error);
+    console.error('Error generating resume:', error);
+    res.status(500).json({ message: 'Internal server error' });
+  }
+};
+
+export const generateResumeBasedOnJobDescription = async (
+  req: Request,
+  res: Response,
+) => {
+  try {
+    const user = res.locals.user;
+    const { jobId } = req.params;
+
+    const userProfile = await prisma.user.findUnique({
+      where: {
+        id: user.id,
+      },
+      include: {
+        survey: {
+          include: {
+            genralInfo: true,
+            skills: true,
+            workHistories: true,
+            certifications: true,
+            educations: true,
+            idealJob: true,
+          },
+        },
+      },
+    });
+
+    const job = await prisma.job.findUnique({
+      where: {
+        id: jobId,
+      },
+      select: {
+        title: true,
+        description: true,
+        country: true,
+        region: true,
+        city: true,
+      },
+    });
+
+    const input = `
+            Job title "${job.title}"
+            Location "${job.country}, ${job.region}, ${job.city}"
+            Job description: ${job.description}
+            `;
+
+    console.log('input: ', input);
+
+    const generatedResume = await generateResumeTailoredForAJob(
+      userProfile,
+      input,
+    );
+    const pdfPath = await generatePdf(generatedResume, user.id);
+
+    const savedResume = await prisma.resume.create({
+      data: {
+        user: { connect: { id: user.id } },
+        pdfPath: pdfPath,
+      },
+    });
+
+    res.status(200).send(savedResume);
+  } catch (error) {
+    console.error('Error generating resume for a job:', error);
+    res.status(500).json({ message: 'Internal server error' });
+  }
+};
+
+export const pdfToJSON = async (req: Request, res: Response) => {
+  try {
+    const { base64String } = req.body;
+    const jsonResume = await parseJSONFromPDF(base64String);
+
+    res.status(200).send(jsonResume);
+  } catch (error) {
+    console.error('Error parsing json from pdf: ', error);
     res.status(500).json({ message: 'Internal server error' });
   }
 };
