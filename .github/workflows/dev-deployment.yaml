@@ -129,3 +129,4 @@ jobs:
           ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
         run: |
           docker logout $ECR_REGISTRY && rm -rf ~/.docker/config.json
+          
