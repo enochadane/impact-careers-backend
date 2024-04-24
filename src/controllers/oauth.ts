@@ -27,7 +27,8 @@ const client = new OAuth2Client(
 const prisma = new PrismaClient();
 
 export const initiateGoogleLogin = async (req: Request, res: Response) => {
-  res.header('Access-Control-Allow-Origin', 'http://localhost:3000');
+  res.header('Access-Control-Allow-Origin', '*');
+
   res.header('Referrer-Policy', 'no-referrer-when-downgrade');
 
   const authorizeUrl = client.generateAuthUrl({
