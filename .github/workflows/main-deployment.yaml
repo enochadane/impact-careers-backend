@@ -44,6 +44,7 @@ jobs:
           echo "APP_PASSWORD=${{ secrets.APP_PASSWORD_PROD }}" >> .env
           echo "OPEN_AI_KEY=${{ secrets.OPEN_AI_KEY_PROD }}" >> .env
           echo "PINECONE_KEY=${{ secrets.PINECONE_KEY_PROD }}" >> .env
+          echo "PDF_PARSER_URL=${{ secrets.PDF_PARSER_URL_PROD }}" >> .env
 
       - name: Run Trivy vulnerability scanner in repo mode
         uses: aquasecurity/trivy-action@master
