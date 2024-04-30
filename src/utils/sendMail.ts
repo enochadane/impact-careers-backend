@@ -1,22 +1,22 @@
 import nodemailer from 'nodemailer';
-import { signInUpEmailTemplate } from './emailTemplate';
+import { jobMatchEmailTemplate, signInUpEmailTemplate } from './emailTemplate';
+
+const transporter = nodemailer.createTransport({
+  service: 'gmail',
+  host: 'smtp.gmail.com',
+  port: 587,
+  secure: false,
+  auth: {
+    user: process.env.SENDER,
+    pass: process.env.APP_PASSWORD,
+  },
+});
 
 export const sendOTPByEmail = async (
   email: string,
   firstName: string,
   otp: string,
 ): Promise<void> => {
-  const transporter = nodemailer.createTransport({
-    service: 'gmail',
-    host: 'smtp.gmail.com',
-    port: 587,
-    secure: false,
-    auth: {
-      user: process.env.SENDER,
-      pass: process.env.APP_PASSWORD,
-    },
-  });
-
   const mailOptions = {
     from: {
       name: 'Impact Careers',
@@ -33,5 +33,29 @@ export const sendOTPByEmail = async (
   } catch (error) {
     console.error('Error sending OTP email:', error);
     throw error;
+  }
+};
+
+export const sendJobMatchEmail = async (
+  email: string,
+  firstName: string,
+  jobTitle: string,
+  jobDescription: string,
+  jobUrl: string,
+) => {
+  try {
+    const mailOptions = {
+      from: {
+        name: 'Impact Careers',
+        address: process.env.SENDER,
+      },
+      to: 'henok.a.tumdedo@gmail.com',
+      subject: `Matched! We found a great match for you!`,
+      html: jobMatchEmailTemplate(firstName, jobTitle, jobDescription, jobUrl),
+    };
+
+    await transporter.sendMail(mailOptions);
+  } catch (error) {
+    console.error('Error sending recommended job email:', error);
   }
 };
