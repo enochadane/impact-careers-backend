@@ -49,7 +49,7 @@ export const sendJobMatchEmail = async (
         name: 'Impact Careers',
         address: process.env.SENDER,
       },
-      to: 'henok.a.tumdedo@gmail.com',
+      to: email,
       subject: `Matched! We found a great match for you!`,
       html: jobMatchEmailTemplate(firstName, jobTitle, jobDescription, jobUrl),
     };
