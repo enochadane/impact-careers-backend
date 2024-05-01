@@ -29,4 +29,16 @@ const isAuthorized = async (
   }
 };
 
-export { isAuthorized };
+const isEmployer = (req: Request, res: Response, next: NextFunction) => {
+  const user = res.locals.user;
+
+  const isEmployer = user.roles.some((role) => role.name === 'EMPLOYER');
+
+  if (isEmployer) {
+    next();
+  } else {
+    res.status(403).json({ error: 'Forbidden' });
+  }
+};
+
+export { isAuthorized, isEmployer };
