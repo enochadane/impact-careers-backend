@@ -33,6 +33,9 @@ const validateAccessToken = async (accessToken: string) => {
       where: {
         email: payload.email,
       },
+      include: {
+        roles: true,
+      },
     });
 
     if (isNil(user)) {

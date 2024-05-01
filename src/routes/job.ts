@@ -9,17 +9,23 @@ import {
 } from '../controllers/job';
 import { toggleSavedJob, getSavedJobsByUserId } from '../controllers/saved-job';
 import { getRecommendedJobsByUserId } from '../controllers/recommended-job';
-import { isAuthorized } from '../middlewares/auth';
+import { isAuthorized, isEmployer } from '../middlewares/auth';
 
 const router = Router();
 
-router.route('/saved').get(isAuthorized, getSavedJobsByUserId);
-router.route('/saved/:id').post(isAuthorized, toggleSavedJob);
+router.use(isAuthorized);
 
-router.route('/recommended').get(isAuthorized, getRecommendedJobsByUserId);
+router.route('/saved').get(getSavedJobsByUserId);
+router.route('/saved/:id').post(toggleSavedJob);
 
-router.route('/').post(createJob).get(getAllJobs);
+router.route('/recommended').get(getRecommendedJobsByUserId);
+
+router.route('/').post(isEmployer, createJob).get(getAllJobs);
 router.route('/scraped-jobs').post(postScrapedJobs);
-router.route('/:id').get(getJobById).patch(updateJob).delete(deleteJob);
+router
+  .route('/:id')
+  .get(getJobById)
+  .patch(isEmployer, updateJob)
+  .delete(isEmployer, deleteJob);
 
 export default router;

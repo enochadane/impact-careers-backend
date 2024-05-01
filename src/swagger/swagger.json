@@ -1612,6 +1612,12 @@
       "post": {
         "tags": ["Jobs"],
         "summary": "Create a new job",
+        "description": "Creates a new job for users with EMPLOYER role.",
+        "security": [
+          {
+            "bearerAuthorization": []
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -1641,6 +1647,11 @@
       "get": {
         "tags": ["Jobs"],
         "summary": "Get all jobs",
+        "security": [
+          {
+            "bearerAuthorization": []
+          }
+        ],
         "parameters": [
           {
             "name": "page",
@@ -1695,6 +1706,11 @@
       "get": {
         "tags": ["Jobs"],
         "summary": "Get job by ID",
+        "security": [
+          {
+            "bearerAuthorization": []
+          }
+        ],
         "parameters": [
           {
             "name": "id",
@@ -1728,6 +1744,11 @@
       "patch": {
         "tags": ["Jobs"],
         "summary": "Update an existing job",
+        "security": [
+          {
+            "bearerAuthorization": []
+          }
+        ],
         "parameters": [
           {
             "name": "id",
@@ -1771,6 +1792,11 @@
       "delete": {
         "tags": ["Jobs"],
         "summary": "Delete a job by ID",
+        "security": [
+          {
+            "bearerAuthorization": []
+          }
+        ],
         "parameters": [
           {
             "name": "id",
