@@ -154,9 +154,12 @@ model Job {
   city             String?
   description      String
   requirements     String?
-  employmentType   EmploymentType[]
-  locationType     LocationType[]
-  compensation     Compensation[]
+  employmentType   EmploymentType?
+  locationType     LocationType?
+  compensation     Compensation?
+  careerLevel      CareerLevel?
+  educationLevel   EducationLevel?
+  category         JobCategory?
   skills           Skill[]
   responsibilities String[]
   time             DateTime?
@@ -240,4 +243,26 @@ enum LocationType {
 enum Compensation {
   WEEKLY
   MONTHLY
+}
+
+enum CareerLevel {
+  ENTRY_LEVEL
+  EXPERIENCED
+  MANAGER
+  SENIOR_LEVEL_MANAGER
+}
+
+enum EducationLevel {
+  NONE
+  ASSOCIATE_DEGREE
+  BACHELOR_DEGREE
+  MASTER_DEGREE
+  DOCTORATE_DEGREE
+}
+
+enum JobCategory {
+  ACCOUNTING_FINANCE
+  AUDITING
+  BANKING
+  OPERATIONS
 }
