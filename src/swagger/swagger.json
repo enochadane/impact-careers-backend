@@ -1672,6 +1672,60 @@
               "type": "integer",
               "default": 10
             }
+          },
+          {
+            "in": "query",
+            "name": "locationType",
+            "description": "Filter by location type",
+            "schema": {
+              "type": "string",
+              "example": "ON_SITE,REMOTE,HYBRID,RELOCATION"
+            }
+          },
+          {
+            "in": "query",
+            "name": "employmentType",
+            "description": "Filter by employment type",
+            "schema": {
+              "type": "string",
+              "example": "FULL_TIME,PART_TIME,HOURLY_JOB,FLEXIBLE_SCHEDULE"
+            }
+          },
+          {
+            "in": "query",
+            "name": "careerLevel",
+            "description": "Filter by career level",
+            "schema": {
+              "type": "string",
+              "example": "ENTRY_LEVEL,EXPERIENCED,MANAGER,SENIOR_LEVEL_MANAGER"
+            }
+          },
+          {
+            "in": "query",
+            "name": "educationLevel",
+            "description": "Filter by education level",
+            "schema": {
+              "type": "string",
+              "example": "NONE,ASSOCIATE_DEGREE,BACHELOR_DEGREE,MASTER_DEGREE,DOCTORATE_DEGREE"
+            }
+          },
+          {
+            "in": "query",
+            "name": "salaryRange",
+            "description": "Filter by salary range",
+            "schema": {
+              "type": "string",
+              "example": "50000,100000"
+            }
+          },
+          {
+            "in": "query",
+            "name": "jobCategory",
+            "description": "Filter by job category",
+            "schema": {
+              "type": "string",
+              "example": "ACCOUNTING_FINANCE,AUDITING,BANKING,OPERATIONS"
+            }
           }
         ],
         "responses": {

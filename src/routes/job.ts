@@ -13,7 +13,12 @@ import { isAuthorized, isEmployer } from '../middlewares/auth';
 
 const router = Router();
 
-router.use(isAuthorized);
+router.use((req, res, next) => {
+  if (req.path === '/scraped-jobs') {
+    return next();
+  }
+  isAuthorized(req, res, next);
+});
 
 router.route('/saved').get(getSavedJobsByUserId);
 router.route('/saved/:id').post(toggleSavedJob);

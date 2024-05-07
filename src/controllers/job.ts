@@ -1,5 +1,13 @@
 import { Request, Response } from 'express';
-import { PrismaClient } from '@prisma/client';
+import {
+  CareerLevel,
+  EducationLevel,
+  EmploymentType,
+  JobCategory,
+  LocationType,
+  Prisma,
+  PrismaClient,
+} from '@prisma/client';
 import { uuidSchema } from '../validators';
 import {
   createJobSchema,
@@ -120,11 +128,77 @@ export const getAllJobs = async (req: Request, res: Response) => {
       return res.status(422).json({ error: error.details[0].message });
     }
 
+    const filters: Prisma.JobWhereInput = {};
+
+    if (req.query.locationType) {
+      const locationType: LocationType[] = (req.query.locationType as string)
+        .split(',')
+        .map((type) => type as LocationType);
+
+      filters.locationType = { in: locationType };
+    }
+
+    if (req.query.employmentType) {
+      const employmentType: EmploymentType[] = (
+        req.query.employmentType as string
+      )
+        .split(',')
+        .map((type) => type as EmploymentType);
+
+      filters.employmentType = { in: employmentType };
+    }
+
+    if (req.query.careerLevel) {
+      const careerLevel: CareerLevel[] = (req.query.careerLevel as string)
+        .split(',')
+        .map((type) => type as CareerLevel);
+
+      filters.careerLevel = { in: careerLevel };
+    }
+
+    if (req.query.educationLevel) {
+      const educationLevel: EducationLevel[] = (
+        req.query.educationLevel as string
+      )
+        .split(',')
+        .map((type) => type as EducationLevel);
+
+      filters.educationLevel = { in: educationLevel };
+    }
+
+    if (req.query.salaryRange) {
+      const [minSalaryStr, maxSalaryStr] = (
+        req.query.salaryRange as string
+      ).split(',');
+      const minSalary = parseFloat(minSalaryStr);
+      const maxSalary = parseFloat(maxSalaryStr);
+      if (!isNaN(minSalary) && !isNaN(maxSalary)) {
+        filters.salary = { gte: minSalaryStr, lte: maxSalaryStr };
+      } else {
+        return res.status(422).json({ error: 'Invalid salary range format' });
+      }
+    }
+
+    if (req.query.jobCategory) {
+      const jobCategory: JobCategory[] = (req.query.jobCategory as string)
+        .split(',')
+        .map((type) => type as JobCategory);
+
+      filters.category = { in: jobCategory };
+    }
+
     const jobs = await prisma.job.findMany({
       take: pageSize,
       skip,
+      where: {
+        ...filters,
+      },
     });
-    const totalCount = await prisma.job.count();
+    const totalCount = await prisma.job.count({
+      where: {
+        ...filters,
+      },
+    });
 
     res.status(200).json({ totalCount, jobs });
   } catch (error) {
