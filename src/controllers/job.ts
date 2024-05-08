@@ -130,6 +130,13 @@ export const getAllJobs = async (req: Request, res: Response) => {
 
     const filters: Prisma.JobWhereInput = {};
 
+    if (req.query.title) {
+      filters.title = {
+        contains: req.query.title as string,
+        mode: 'insensitive',
+      };
+    }
+
     if (req.query.locationType) {
       const locationType: LocationType[] = (req.query.locationType as string)
         .split(',')

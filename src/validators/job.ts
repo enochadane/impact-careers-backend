@@ -30,6 +30,7 @@ const validJobCategories = [
 export const getAllJobsSchema = Joi.object({
   page: Joi.number().integer().min(1),
   pageSize: Joi.number().integer().min(1).optional().default(10),
+  title: Joi.string().optional(),
   locationType: Joi.string().optional(),
   employmentType: Joi.string().optional(),
   careerLevel: Joi.string().optional(),
