@@ -1675,6 +1675,15 @@
           },
           {
             "in": "query",
+            "name": "title",
+            "description": "Search by title",
+            "schema": {
+              "type": "string",
+              "example": "Devops"
+            }
+          },
+          {
+            "in": "query",
             "name": "locationType",
             "description": "Filter by location type",
             "schema": {
