@@ -103,8 +103,6 @@ export const generateResumeBasedOnJobDescription = async (
             Job description: ${job.description}
             `;
 
-    console.log('input: ', input);
-
     const generatedResume = await generateResumeTailoredForAJob(
       userProfile,
       input,

@@ -42,6 +42,7 @@ export const sendJobMatchEmail = async (
   jobTitle: string,
   jobDescription: string,
   jobUrl: string,
+  pdfPath: string,
 ) => {
   try {
     const mailOptions = {
@@ -52,6 +53,13 @@ export const sendJobMatchEmail = async (
       to: email,
       subject: `Matched! We found a great match for you!`,
       html: jobMatchEmailTemplate(firstName, jobTitle, jobDescription, jobUrl),
+      attachments: [
+        {
+          filename: 'resume.pdf',
+          path: pdfPath,
+          contentType: 'application/pdf',
+        },
+      ],
     };
 
     await transporter.sendMail(mailOptions);
