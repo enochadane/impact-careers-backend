@@ -30,7 +30,8 @@ const prisma = new PrismaClient();
 
 export const signUp = async (req: Request, res: Response) => {
   try {
-    const { firstName, lastName, email, roleNames } = req.body;
+    const { firstName, lastName, companyName, position, email, roleNames } =
+      req.body;
 
     const existingUser = await prisma.user.findUnique({
       where: {
@@ -47,6 +48,8 @@ export const signUp = async (req: Request, res: Response) => {
       firstName,
       lastName,
       email,
+      companyName,
+      position,
       roleNames,
     });
     if (error) {
@@ -65,6 +68,8 @@ export const signUp = async (req: Request, res: Response) => {
         firstName,
         lastName,
         email,
+        companyName,
+        position,
         roles: {
           connect: roles.map((role) => ({ id: role.id })),
         },
