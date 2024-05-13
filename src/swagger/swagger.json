@@ -392,6 +392,50 @@
             }
           }
         }
+      },
+      "patch": {
+        "tags": ["Users"],
+        "summary": "Update User",
+        "description": "Update user details.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserUpdate"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuthorization": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "User details updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/bad-request"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/internal-server-error"
+          }
+        }
       }
     },
     "/survey": {
@@ -2470,6 +2514,20 @@
           }
         },
         "required": ["email", "firstName", "lastName", "roles"]
+      },
+      "UserUpdate": {
+        "type": "object",
+        "properties": {
+          "firstName": {
+            "type": "string",
+            "description": "First Name"
+          },
+          "lastName": {
+            "type": "string",
+            "description": "Last Name"
+          }
+        },
+        "required": ["firstName", "lastName"]
       },
       "SignInUser": {
         "type": "object",
