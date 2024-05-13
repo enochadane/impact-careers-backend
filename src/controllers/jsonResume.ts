@@ -1,9 +1,8 @@
-import fs from 'fs';
-
 import { Request, Response } from 'express';
 import { PrismaClient } from '@prisma/client';
 import { generateResumeFromJSON } from '../services/generate-resume';
 import { generatePdf } from '../services/generatePdf';
+import { deletePdfFromS3 } from '../services/delete-s3-pdf';
 
 const prisma = new PrismaClient();
 
@@ -42,6 +41,10 @@ export const updateJSONResume = async (req: Request, res: Response) => {
       },
     });
 
+    if (!resume) {
+      return res.status(404).json({ message: 'Resume not found' });
+    }
+
     const oldPdfPath = resume.pdfPath;
 
     await prisma.resume.update({
@@ -62,9 +65,9 @@ export const updateJSONResume = async (req: Request, res: Response) => {
       },
     });
 
-    fs.unlink(oldPdfPath, (err) => {
-      if (err) throw err;
-    });
+    if (oldPdfPath) {
+      deletePdfFromS3(oldPdfPath);
+    }
 
     res
       .status(200)

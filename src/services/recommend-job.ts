@@ -101,5 +101,6 @@ export const recommendJob = async (input: string, jobId: string) => {
     });
   } catch (error) {
     console.log('error on recommendJob function: ', error);
+    throw error;
   }
 };
