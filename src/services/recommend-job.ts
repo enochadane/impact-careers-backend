@@ -2,6 +2,8 @@ import { PrismaClient } from '@prisma/client';
 import { pinecone } from '../db/pinecone';
 import { generateEmbedding } from './generate-embedding';
 import { sendJobMatchEmail } from '../utils/sendMail';
+import { generateResumeTailoredForAJob } from './generate-resume';
+import { generatePdf } from './generatePdf';
 
 const prisma = new PrismaClient();
 
@@ -34,9 +36,17 @@ export const recommendJob = async (input: string, jobId: string) => {
     filteredMatches.forEach(async (match) => {
       const user = await prisma.user.findUnique({
         where: { id: match.id },
-        select: {
-          firstName: true,
-          email: true,
+        include: {
+          survey: {
+            include: {
+              genralInfo: true,
+              skills: true,
+              workHistories: true,
+              certifications: true,
+              educations: true,
+              idealJob: true,
+            },
+          },
         },
       });
 
@@ -45,6 +55,9 @@ export const recommendJob = async (input: string, jobId: string) => {
         select: {
           id: true,
           title: true,
+          country: true,
+          region: true,
+          city: true,
           description: true,
         },
       });
@@ -56,12 +69,26 @@ export const recommendJob = async (input: string, jobId: string) => {
             ? job.description.substring(0, maxDescriptionLength) + '...'
             : job.description;
 
+        const input = `
+            Job title "${job.title}"
+            Location "${job.country}, ${job.region}, ${job.city}"
+            Job description: ${job.description}
+            `;
+
+        const generatedResume = await generateResumeTailoredForAJob(
+          user,
+          input,
+        );
+
+        const pdfPath = await generatePdf(generatedResume, user.id);
+
         await sendJobMatchEmail(
           user.email,
           user.firstName,
           job.title,
           truncatedDescription,
           `${process.env.FRONTEND_URL}/jobs/${job.id}`,
+          pdfPath,
         );
 
         await prisma.recommendedJob.create({

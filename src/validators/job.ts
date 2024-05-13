@@ -36,7 +36,7 @@ export const getAllJobsSchema = Joi.object({
   careerLevel: Joi.string().optional(),
   educationLevel: Joi.string().optional(),
   salaryRange: Joi.string()
-    .pattern(/^\d+-\d+$/)
+    .pattern(/^\d+,\d+$/)
     .optional(),
   jobCategory: Joi.string().optional(),
 }).custom((value, helpers) => {
